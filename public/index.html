@@ -159,34 +159,35 @@ td.n,th.n{text-align:right;white-space:nowrap}tbody tr[data-id]{cursor:pointer}t
 .btn{border:1.5px solid var(--ln);background:var(--pan);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:700}.btn.pri{background:var(--acc);color:#16000b;border-color:var(--acc)}
 </style>
 <section data-v="fixed">
-  <h2 id="fxTitle">Fixed costs</h2>
-  <p class="mut small">Truck payment, insurance, permits and the other weekly deductions on your Prime settlement. Upload the settlement PDF and it fills in the week for you, or log a week from your template.</p>
-  <div class="btns" style="margin:0 0 4px"><button class="btn pri" id="fxUpload">Upload Prime statement (PDF)</button></div>
-  <div class="kpis" id="fxKpis"></div>
+  <h2>Fixed costs</h2>
+  <p class="mut small">Truck payment, insurance, permits and the other weekly deductions on your Prime settlement. Upload settlement PDFs from the + menu and they land here.</p>
+  <div id="fxHero" style="margin:16px 0 18px"></div>
   <div class="grid2">
-    <div class="card"><h3>Settlement weeks logged</h3><div id="fxTable" style="margin-top:10px"></div></div>
-    <div>
-      <div class="card"><h3>Where fixed costs went</h3><div class="bars fx" id="fxBars"></div></div>
-    </div>
+    <div class="card"><h3>Settlements</h3><div id="fxTable" style="margin-top:10px"></div></div>
+    <div class="card"><div class="fxhd"><h3>Your typical week</h3><button class="btn" id="tplEdit">Edit</button></div><p class="small mut" style="margin:4px 0 10px">What comes out of every settlement. A manual week starts from these amounts.</p><div id="tplView"></div><div class="btns" style="margin-top:12px"><button class="btn" id="fxLog">Log a week by hand</button></div></div>
   </div>
-      <div class="card"><h3>Weekly template</h3><p class="small mut">What comes out of every settlement. "Log a week" starts from these amounts; change any line before saving.</p>
-        <div class="tpl" id="tplTable"></div>
-        <div class="btns"><button class="btn" id="tplAdd">Add line</button><button class="btn pri" id="tplSave">Save template</button><button class="btn" id="fxLog">Log a week</button></div><div class="small mut" id="tplMsg"></div></div>
 </section>
 
 <style>
 .studs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:16px 0}
-.stu{background:var(--pan);border:1px solid var(--ln);border-left:6px solid var(--acc);border-radius:12px;padding:14px;cursor:pointer}
-.stu h3{margin-bottom:2px}.stu dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:10px 0 0;font-size:14px}.stu dd{margin:0;text-align:right;white-space:nowrap}.stu dt{color:var(--mut)}.stu .tot{font-weight:800;border-top:1px solid var(--ln);padding-top:4px}
+.stu{background:var(--pan);border:1px solid var(--ln);border-radius:18px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px #0000000a;text-align:left;font:inherit;color:inherit}.stu:hover{border-color:var(--acc)}
+.stu .sthd{display:flex;gap:12px;align-items:center}.stu .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#ff2d95,#5b21b6)}.stu .nm{min-width:0;flex:1}.stu .nm b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stu .nm span{font-size:13px;color:var(--mut)}
+.pill{font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 9px;white-space:nowrap}.pill.on{background:light-dark(#dcfce7,#12331f);color:light-dark(#166534,#6ee7a0)}.pill.off{background:var(--ln);color:var(--mut)}
+.stu .net{display:flex;justify-content:space-between;align-items:baseline}.stu .net span{font-size:13px;color:var(--mut)}.stu .net b{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.stu .sb{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--ln)}.stu .sb i{display:block;height:100%}
+.stu dl{display:grid;grid-template-columns:12px 1fr auto;gap:5px 8px;margin:0;font-size:13.5px;align-items:center}.stu dt{color:var(--mut);display:contents}.stu dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.stu .d{width:10px;height:10px;border-radius:3px}
+.btn.man{border-style:dashed}.mtag{font-size:11px;font-weight:700;color:var(--mut);border:1px solid var(--ln);border-radius:5px;padding:1px 6px;margin-left:6px}
 </style>
 <section data-v="students">
-  <h2 id="stTitle">Students</h2>
-  <p class="mut small">Students you train: what their wages and payroll taxes cost you on settlements, what you spent on them, and the training pay Prime gave you.</p>
-  <div class="kpis" id="stKpis"></div>
-  <div class="btns"><button class="btn pri" id="stAdd">Add student</button><button class="btn" id="spAdd">Log student pay</button></div>
+  <h2>Students</h2>
+  <p class="mut small">Students you train: what their wages and payroll taxes cost you on settlements, what you spent on them, and the training pay Prime gave you. Prime statements fill in student pay automatically.</p>
+  <div id="stHero" style="margin:16px 0 14px"></div>
+  <div class="btns" style="margin:0 0 4px"><button class="btn pri" id="stAdd">Add student</button><button class="btn man" id="spAdd">Log student pay <span class="mtag">Manual</span></button></div>
   <div class="studs" id="stCards"></div>
-  <div class="card"><h3>Student pay from settlements</h3><div id="spTable" style="margin-top:10px"></div></div>
-  <div class="card"><h3>Student expenses</h3><p class="small mut">Expenses in the Students category or tagged to a student.</p><div id="stExp"></div></div>
+  <div class="grid2">
+    <div class="card"><h3>Student pay</h3><div id="spTable" style="margin-top:10px"></div></div>
+    <div class="card"><h3>Student expenses</h3><p class="small mut" style="margin:4px 0 10px">Expenses in the Students category or tagged to a student.</p><div id="stExp"></div></div>
+  </div>
 </section>
 
 <style>
@@ -274,6 +275,9 @@ form.f .lines{grid-column:1/-1;display:grid;gap:6px}form.f .ln{display:grid;grid
 .addm{padding:16px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 .addp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.addp button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;border-radius:18px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 .addp button svg{width:30px;height:30px;color:var(--acc)}.addp b{font-size:15px}.addp button:active{transform:scale(.97)}
+.fxm{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}.pm.w{grid-template-columns:7.4em minmax(0,1fr) 5em}.fxhd{display:flex;justify-content:space-between;align-items:center;gap:10px}.fxhd h3{margin:0}.fxhd .btn{min-height:36px;padding:6px 14px}
+.tv{display:flex;flex-direction:column}.tv .g{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.tv .g:first-child{border-top:0;padding-top:2px}.tv .d{width:12px;height:12px;border-radius:4px}.tv .gn{font-weight:700;font-size:14.5px}.tv .ga{font-weight:800;font-variant-numeric:tabular-nums}.tv .it{grid-column:2/-1;display:flex;justify-content:space-between;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.tv .tt{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:10px;margin-top:2px;font-weight:800}.tv .tt b{font-size:20px}.tv .yr{font-size:12.5px;color:var(--mut);text-align:right;margin-top:2px}
 .mhd{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:2px 2px -4px}.addm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.addm2 button{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border-radius:14px;border:1.5px dashed var(--ln);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.addm2 button:active{transform:scale(.97)}.addm2 svg{width:22px;height:22px;flex:none;color:var(--acc)}.addm2 span{display:flex;flex-direction:column;min-width:0}.addm2 b{font-size:14px;line-height:1.2}.addm2 small{font-size:12px;color:var(--mut)}.adds .li{min-height:58px}.ic.ai{background:light-dark(#fde7f2,#2a1022);color:var(--acc)}.ic.ai svg{width:22px;height:22px}
 .kswitch{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 2px}.kswitch button{flex:none;border:1.5px solid var(--ln);background:var(--bg);color:var(--mut);border-radius:99px;padding:7px 14px;min-height:38px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.kswitch button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#16000b}
 .kindpick{padding:16px 18px;display:grid;gap:10px}.kindpick button{text-align:left;border:1.5px solid var(--ln);background:var(--bg);border-radius:12px;padding:12px 16px;font-weight:800;font-size:18px}
@@ -371,28 +375,45 @@ function renderExp(){const r=S.expenses.filter(e=>(!F.eCat||e.cat===F.eCat)&&inM
   $('#eTable').innerHTML=r.length?grouped(r,F.lim.expenses,e=>+e.cost||0,v=>money(v,2),expRow)+moreBtn('expenses',r.length):'<div class="empty">No expenses match.</div>'}
 
 /* ---------- fixed ---------- */
-function renderFixed(){const T=totals(),wk=S.fixed.reduce((a,d)=>a+(d.weeks||1),0);$('#fxTitle').textContent=`Fixed costs: ${money(T.fixed)} so far in ${year}`;
-  $('#fxKpis').innerHTML=[['Fixed costs this year',money(T.fixed),'big'],['Average per settlement week',wk?money(T.fixed/wk):'—'],['Per mile',T.miles?money(T.fixed/T.miles,3):'—'],['Share of revenue',T.rev?num(T.fixed/T.rev*100,1)+'%':'—'],['Prime fuel discounts',money(T.disc)],['Other Prime pay',money(T.cred)]].map(([l,v,c])=>`<div class="kpi ${c||''}"><span class="mut small">${l}</span><b>${v}</b></div>`).join('');
-  const gp={};for(const d of S.fixed)for(const i of d.items||[]){const g=i.group||'Other fixed';gp[g]=(gp[g]||0)+(+i.amt||0)}const gs=Object.entries(gp).sort((a,b)=>b[1]-a[1]),mx=gs[0]?.[1]||1;
-  $('#fxBars').innerHTML=gs.length?gs.map(([c,v])=>`<div class="r"><span>${esc(c)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="v">${money(v)}</span></div>`).join(''):'<div class="empty">Nothing logged yet</div>';
-  const r=[...S.fixed].sort(byDate);$('#fxTable').innerHTML=r.length?`<div class="list">${r.map(d=>lrow('fixed',d.id,dateChip(d.date),esc(d.source==='prime'?'Prime settlement':d.est?`${d.weeks||''} settlement week${d.weeks===1?'':'s'} (spread from YTD)`:(d.note||'Settlement week')),`${(d.items||[]).length} lines${fxDisc(d)?' · fuel discounts '+money(fxDisc(d)):''}${fxCred(d)?' · other pay '+money(fxCred(d)):''}`,money(fxSum(d),2),d.source==='prime'?'from PDF':'')).join('')}</div>`:'<div class="empty">No settlement weeks logged yet.</div>';
-  if(!document.activeElement?.closest('#tplTable'))drawTpl()}
+const GCOL={'Truck payment & lease':'#7c3aed','Mileage charge':'#ff2d95','Other fixed':'#e11d48','Permits & road taxes':'#5b7cff','Prime fees & services':'#a77dff','Insurance':'#f59ec8','Health':'#8f86b3'},GLBL=g=>g==='Other fixed'?'Tolls & other':g,gcol=g=>GCOL[g]||'#8f86b3';
+function renderFixed(){const T=totals(),wk=S.fixed.reduce((a,d)=>a+(d.weeks||1),0),avg=wk?T.fixed/wk:0;
+  const gp={};for(const d of S.fixed)for(const i of d.items||[]){const g=i.group||'Other fixed';gp[g]=(gp[g]||0)+(+i.amt||0)}const gs=Object.entries(gp).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),fx=T.fixed||1;
+  const tw=S.tmpl.reduce((a,i)=>a+(+i.amt||0),0),back=T.disc+T.cred,pmx=Math.max(tw,avg,1);
+  $('#fxHero').innerHTML=`<div class="hero"><div class="hl"><span class="k">Fixed costs · ${year}</span><b>${money(T.fixed)}</b><span class="sub">About <em>${money(avg)}</em> a settlement week · ${T.miles?money(T.fixed/T.miles,2)+' a mile':'—'} · ${T.rev?Math.round(T.fixed/T.rev*100)+'¢':'—'} of every dollar earned</span></div>
+  ${gs.length?`<div class="sbar" role="img" aria-label="Fixed costs by group">${gs.map(([g,v])=>`<i style="width:${v/fx*100}%;background:${gcol(g)}"></i>`).join('')}</div>
+  <ul class="sleg" style="margin-top:-4px">${gs.map(([g,v])=>`<li><span class="d" style="background:${gcol(g)}"></span><span class="n">${esc(GLBL(g))}</span><span class="c">${Math.round(v/fx*100)}%</span><span class="v">${money(v)}</span></li>`).join('')}</ul>`:'<span class="sub">Nothing logged yet. Upload a Prime statement from the + menu.</span>'}</div>
+  <div class="fxm"><div class="mc"><h4><span>A week, planned vs actual</span><span>${wk} week${wk===1?'':'s'}</span></h4>${[['Template',tw,'var(--fix)'],['Actual',avg,'var(--acc)']].map(([l,v,c])=>`<div class="pm w"><span>${l}</span><span class="t"><i style="width:${v/pmx*100}%;background:${c}"></i></span><span class="v">${money(v)}</span></div>`).join('')}<span class="small mut">${avg>tw?`Actual runs ${money(avg-tw)} a week over the template, mostly the mileage charge and tolls, which change week to week.`:'Actual weeks are at or under your template.'}</span></div>
+  <div class="mc"><h4><span>Money back from Prime</span><span>${money(back)}</span></h4>${[['Fuel discounts',T.disc,'var(--fuelc)'],['Other pay',T.cred,'var(--rev)']].map(([l,v,c])=>`<div class="pm w"><span>${l}</span><span class="t"><i style="width:${v/(Math.max(T.disc,T.cred)||1)*100}%;background:${c}"></i></span><span class="v">${money(v)}</span></div>`).join('')}<span class="small mut">Fuel discounts lower your fuel cost; other pay counts as income.</span></div></div>`;
+  const r=[...S.fixed].sort(byDate);$('#fxTable').innerHTML=r.length?`<div class="list">${r.map(d=>{const n=d.weeks||1;return lrow('fixed',d.id,dateChip(d.date),d.source==='prime'?'Prime settlement':d.est?`${n} week${n===1?'':'s'}`:esc(d.note||'Settlement week'),[n>1?money(fxSum(d)/n)+' a week':'',fxDisc(d)?'fuel disc. '+money(fxDisc(d)):'',fxCred(d)?'other pay '+money(fxCred(d)):''].filter(Boolean).join(' · ')||`${(d.items||[]).length} lines`,money(fxSum(d),2),d.source==='prime'?'from PDF':d.est?'from YTD totals':'manual')}).join('')}</div>`:'<div class="empty">No settlement weeks yet. Upload a Prime statement from the + menu.</div>';
+  const by={};for(const i of S.tmpl)(by[i.group||'Other fixed']=by[i.group||'Other fixed']||[]).push(i);
+  $('#tplView').innerHTML=S.tmpl.length?`<div class="tv">${Object.entries(by).map(([g,it])=>[g,it,it.reduce((a,i)=>a+(+i.amt||0),0)]).sort((a,b)=>b[2]-a[2]).map(([g,it,t])=>`<div class="g"><span class="d" style="background:${gcol(g)}"></span><span class="gn">${esc(GLBL(g))}</span><span class="ga">${!t&&it.some(i=>i.amt==null||i.amt==="")?"varies":money(t,2)}</span>${it.map(i=>`<div class="it"><span>${esc(i.name)}</span><span>${i.amt==null||i.amt===''?'varies':money(i.amt,2)}</span></div>`).join('')}</div>`).join('')}<div class="tt"><span>Every week</span><b>${money(tw,2)}</b></div><div class="yr">about ${money(tw*52)} a year</div></div>`:'<div class="empty">No template yet. Tap Edit to add your weekly lines.</div>';
+  if($('#tplTable')&&!document.activeElement?.closest('#tplTable')&&!tplDraft)drawTpl()}
 let tplDraft=null;
-function drawTpl(){const t=tplDraft||S.tmpl;$('#tplTable').innerHTML=t.map((i,n)=>`<div class="trow"><input class="tn" data-t="${n}" data-f="name" value="${esc(i.name)}" aria-label="Line name" placeholder="Line name"><select class="tg" data-t="${n}" data-f="group" aria-label="Group">${GROUPS.map(g=>`<option ${g===i.group?'selected':''}>${esc(g)}</option>`).join('')}</select><input class="ta" data-t="${n}" data-f="amt" type="number" step="any" inputmode="decimal" value="${esc(i.amt??'')}" aria-label="Weekly amount" placeholder="$"><button class="x" data-tx="${n}" aria-label="Remove line">×</button></div>`).join('')+`<div class="trow tot"><b>Weekly total</b><b>${money(t.reduce((a,i)=>a+(+i.amt||0),0),2)}</b></div>`}
-$('#tplTable').addEventListener('input',e=>{const el=e.target.closest('[data-t]');if(!el)return;tplDraft=tplDraft||clean(S.tmpl);const i=tplDraft[+el.dataset.t];i[el.dataset.f]=el.dataset.f==='amt'?(el.value===''?null:+el.value):el.value;$('#tplMsg').textContent='Unsaved changes.'});
-$('#tplTable').addEventListener('change',()=>{if(tplDraft)drawTpl()});
-$('#tplTable').addEventListener('click',e=>{const b=e.target.closest('[data-tx]');if(!b)return;tplDraft=tplDraft||clean(S.tmpl);tplDraft.splice(+b.dataset.tx,1);drawTpl();$('#tplMsg').textContent='Unsaved changes.'});
-$('#tplAdd').onclick=()=>{tplDraft=tplDraft||clean(S.tmpl);tplDraft.push({name:'',group:'Other fixed',amt:null});drawTpl()};
-$('#tplSave').onclick=async()=>{if(!tplDraft)return;try{await db.doc('meta/fixedTemplate').set({items:tplDraft.filter(i=>i.name)});tplDraft=null;$('#tplMsg').textContent='Template saved.'}catch(e){$('#tplMsg').textContent='Could not save the template.'}};
+function drawTpl(){const t=tplDraft||S.tmpl;$('#tplTable').innerHTML=t.map((i,n)=>`<div class="trow"><input class="tn" data-t="${n}" data-f="name" value="${esc(i.name)}" aria-label="Line name" placeholder="Line name"><select class="tg" data-t="${n}" data-f="group" aria-label="Group">${GROUPS.map(g=>`<option value="${esc(g)}" ${g===i.group?'selected':''}>${esc(GLBL(g))}</option>`).join('')}</select><input class="ta" data-t="${n}" data-f="amt" type="number" step="any" inputmode="decimal" value="${esc(i.amt??'')}" aria-label="Weekly amount" placeholder="$"><button type="button" class="x" data-tx="${n}" aria-label="Remove line">×</button></div>`).join('')+`<div class="trow tot"><b>Weekly total</b><b>${money(t.reduce((a,i)=>a+(+i.amt||0),0),2)}</b></div>`}
+function openTpl(){if(!canWrite)return toast('Saving is not available here.');tplDraft=clean(S.tmpl);$('#dTitle').textContent='Edit weekly template';
+  $('#dBody').innerHTML=`<div style="padding:16px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px"><p class="small mut" style="margin:0">Leave an amount blank for lines that change every week, like the mileage charge.</p><div class="tpl" id="tplTable"></div><div class="acts"><button type="button" class="btn" id="tplAdd">Add line</button><span class="small mut" id="tplMsg"></span><button type="button" class="save" id="tplSave">Save</button></div></div>`;drawTpl();
+  const tb=$('#tplTable');
+  tb.addEventListener('input',e=>{const el=e.target.closest('[data-t]');if(!el)return;const i=tplDraft[+el.dataset.t];i[el.dataset.f]=el.dataset.f==='amt'?(el.value===''?null:+el.value):el.value;$('#tplMsg').textContent='Unsaved changes'});
+  tb.addEventListener('change',e=>{if(e.target.matches('.ta,.tg'))drawTpl()});
+  tb.addEventListener('click',e=>{const b=e.target.closest('[data-tx]');if(!b)return;tplDraft.splice(+b.dataset.tx,1);drawTpl();$('#tplMsg').textContent='Unsaved changes'});
+  $('#tplAdd').onclick=()=>{tplDraft.push({name:'',group:'Other fixed',amt:null});drawTpl();$('#tplTable .trow:nth-last-child(2) .tn')?.focus()};
+  $('#tplSave').onclick=async()=>{try{await db.doc('meta/fixedTemplate').set({items:tplDraft.filter(i=>i.name)});tplDraft=null;dlg.close();toast('Template saved.')}catch(e){$('#tplMsg').textContent='Could not save the template.'}};
+  if(!dlg.open)dlg.showModal()}
+$('#tplEdit').onclick=openTpl;
 $('#fxLog').onclick=()=>openForm('fixed',null);
 
 /* ---------- students ---------- */
-function renderStudents(){const T=totals(),se=S.expenses.filter(isStuExp),seT=se.reduce((a,e)=>a+(+e.cost||0),0);$('#stTitle').textContent=`Students: ${money(T.stud+seT-T.train)} net cost in ${year}`;
-  $('#stKpis').innerHTML=[['Net cost of training',money(T.stud+seT-T.train),'big'],['Wages, taxes & comp',money(T.stud)],['Student expenses',money(seT)],['Training pay received',money(T.train)],['Students',S.students.length]].map(([l,v,c])=>`<div class="kpi ${c||''}"><span class="mut small">${l}</span><b>${v}</b></div>`).join('');
-  const st=[...S.students].sort((a,b)=>(b.start||'').localeCompare(a.start||''));
-  $('#stCards').innerHTML=st.length?st.map(s=>{const p=S.studentpay.filter(x=>x.student===s.id),w=p.reduce((a,x)=>a+(+x.wages||0),0),tx=p.reduce((a,x)=>a+(+x.taxes||0)+(+x.workComp||0)+(+x.other||0),0),tp=p.reduce((a,x)=>a+(+x.trainingPay||0),0),ex=S.expenses.filter(e=>e.student===s.id).reduce((a,e)=>a+(+e.cost||0),0);
-    return`<div class="stu" data-k="students" data-id="${esc(s.id)}" role="button" tabindex="0"><h3>${esc(s.name)}</h3><div class="small mut">${s.start?fmtD(s.start):'Start ?'} – ${s.end?fmtD(s.end):'now'}${s.notes?' · '+esc(s.notes):''}</div><dl><dt>Wages</dt><dd>${money(w,2)}</dd><dt>Payroll taxes, comp & fees</dt><dd>${money(tx,2)}</dd><dt>Tagged expenses</dt><dd>${money(ex,2)}</dd><dt>Training pay</dt><dd>${tp?'−'+money(tp,2):'$0.00'}</dd><dt class="tot">Net cost</dt><dd class="tot">${money(w+tx+ex-tp,2)}</dd></dl></div>`}).join(''):'<div class="empty">No students yet. Add one to start tracking.</div>';
-  const r=[...S.studentpay].sort(byDate);$('#spTable').innerHTML=r.length?`<div class="list">${r.map(p=>lrow('studentpay',p.id,dateChip(p.date),esc(stuName(p.student)||'Student'),`wages ${money(p.wages,2)} · taxes & comp ${money((+p.taxes||0)+(+p.workComp||0)+(+p.other||0),2)}`,money(spCost(p)-(+p.trainingPay||0),2),p.trainingPay?'training pay '+money(p.trainingPay):'')).join('')}</div>`:'<div class="empty">No student pay logged yet.</div>';
+const SC={w:'#5b21b6',t:'#a77dff',e:'#8f86b3',p:'#38bdf8'};
+function renderStudents(){const T=totals(),se=S.expenses.filter(isStuExp),seT=se.reduce((a,e)=>a+(+e.cost||0),0),wg=S.studentpay.reduce((a,p)=>a+(+p.wages||0),0),tx=T.stud-wg,net=T.stud+seT-T.train,gross=T.stud+seT||1;
+  const parts=[['Wages',wg,SC.w],['Payroll taxes, comp & fees',tx,SC.t],['Student expenses',seT,SC.e]];
+  $('#stHero').innerHTML=`<div class="hero"><div class="hl"><span class="k">Net cost of training · ${year}</span><b>${money(net)}</b><span class="sub">${S.students.length} student${S.students.length===1?'':'s'} · ${money(T.stud+seT)} spent${T.train?` · <em>${money(T.train)}</em> back in training pay`:''}</span></div>
+  ${T.stud+seT?`<div class="sbar" role="img" aria-label="What training cost">${parts.map(([n,v,c])=>v>0?`<i style="width:${v/gross*100}%;background:${c}"></i>`:'').join('')}</div><ul class="sleg" style="margin-top:-4px">${parts.map(([n,v,c])=>`<li><span class="d" style="background:${c}"></span><span class="n">${n}</span><span class="c">${Math.round(v/gross*100)}%</span><span class="v">${money(v)}</span></li>`).join('')}${T.train?`<li class="keep"><span class="d" style="background:${SC.p}"></span><span class="n">Training pay</span><span class="c">−${money(T.train)}</span></li>`:''}</ul>`:''}</div>`;
+  const st=[...S.students].sort((a,b)=>(b.start||'').localeCompare(a.start||'')),td=today();
+  $('#stCards').innerHTML=st.length?st.map(s=>{const p=S.studentpay.filter(x=>x.student===s.id),w=p.reduce((a,x)=>a+(+x.wages||0),0),t=p.reduce((a,x)=>a+(+x.taxes||0)+(+x.workComp||0)+(+x.other||0),0),tp=p.reduce((a,x)=>a+(+x.trainingPay||0),0),ex=S.expenses.filter(e=>e.student===s.id).reduce((a,e)=>a+(+e.cost||0),0),g=w+t+ex||1,on=!s.end||s.end>=td,ini=(s.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+    return`<button class="stu" data-k="students" data-id="${esc(s.id)}"><div class="sthd"><span class="av">${esc(ini)}</span><span class="nm"><b>${esc(s.name)}</b><span>${s.start?fmtD(s.start):'Start ?'} – ${s.end?fmtD(s.end):'now'}</span></span><span class="pill ${on?'on':'off'}">${on?'Training':'Done'}</span></div>
+    <div class="net"><span>Net cost</span><b>${money(w+t+ex-tp)}</b></div><div class="sb">${[[w,SC.w],[t,SC.t],[ex,SC.e]].map(([v,c])=>v>0?`<i style="width:${v/g*100}%;background:${c}"></i>`:'').join('')}</div>
+    <dl><dt><span class="d" style="background:${SC.w}"></span><span>Wages</span></dt><dd>${money(w,2)}</dd><dt><span class="d" style="background:${SC.t}"></span><span>Taxes, comp & fees</span></dt><dd>${money(t,2)}</dd><dt><span class="d" style="background:${SC.e}"></span><span>Tagged expenses</span></dt><dd>${money(ex,2)}</dd>${tp?`<dt><span class="d" style="background:${SC.p}"></span><span>Training pay</span></dt><dd>−${money(tp,2)}</dd>`:''}</dl>${s.notes?`<span class="small mut">${esc(s.notes)}</span>`:''}</button>`}).join(''):'<div class="empty">No students yet. Add one, or upload a Prime statement and it adds them for you.</div>';
+  const r=[...S.studentpay].sort(byDate);$('#spTable').innerHTML=r.length?`<div class="list">${r.map(p=>lrow('studentpay',p.id,dateChip(p.date),esc(stuName(p.student)||'Student'),`wages ${money(p.wages,2)} · taxes & comp ${money((+p.taxes||0)+(+p.workComp||0)+(+p.other||0),2)}`,money(spCost(p)-(+p.trainingPay||0),2),String(p.id).startsWith('prime-')?'from PDF':(p.trainingPay?'training pay '+money(p.trainingPay):'manual'))).join('')}</div>`:'<div class="empty">No student pay yet. Prime statements fill this in.</div>';
   $('#stExp').innerHTML=se.length?expRows([...se].sort(byDate)):'<div class="empty">No student expenses yet.</div>'}
 $('#stAdd').onclick=()=>openForm('students',null);$('#spAdd').onclick=()=>openForm('studentpay',null);
 $('#stCards').addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('[data-id]');if(c)c.click()}});
@@ -474,7 +495,7 @@ async function noteYear(y){if(!db||!y||S.years.includes(y))return;S.years=[...ne
 $('#year').addEventListener('change',e=>{year=e.target.value;connect()});
 
 /* ---------- forms ---------- */
-const dlg=$('#dlg');$('#dClose').onclick=()=>dlg.close();
+const dlg=$('#dlg');dlg.addEventListener('close',()=>{tplDraft=null});$('#dClose').onclick=()=>dlg.close();
 const clean=o=>JSON.parse(JSON.stringify(o));
 const lastTrip=()=>[...S.fuel,...S.trips,...S.expenses].filter(r=>r.trip).sort(byDate)[0]?.trip||'';
 const svgOf=v=>$(`#tabs a[href="#${v}"] svg`)?.outerHTML||'';
@@ -566,7 +587,7 @@ function pdfjsReady(){const B=window.PDFJS_BASE||'https://cdnjs.cloudflare.com/a
 const routeParts=r=>{const s=r.split(/ (?=[EL] )/);const legs=s.slice(1).map(x=>({t:x[0],city:x.slice(2)}));const li=legs.findIndex(l=>l.t==='L');return{pickup:li<0?s[0]:(li===0?s[0]:legs[li-1].city),delivery:legs.length?legs[legs.length-1].city:''}};
 const pf=document.createElement('input');pf.type='file';pf.accept='application/pdf,.pdf';pf.multiple=true;pf.hidden=true;document.body.appendChild(pf);
 function uploadPrime(){if(!canWrite)return toast('Saving is not available here.');pf.value='';pf.click()}
-$('#fxUpload').onclick=uploadPrime;
+
 pf.addEventListener('change',async()=>{const files=[...pf.files];if(!files.length)return;$('#dTitle').textContent='Reading Prime statements…';$('#dBody').innerHTML='<div class="kindpick"><p class="mut">Reading '+files.length+' file'+(files.length>1?'s':'')+'…</p></div>';if(!dlg.open)dlg.showModal();
   let lib;try{lib=await pdfjsReady()}catch(e){$('#dBody').innerHTML='<div class="kindpick"><p>Couldn\'t load the PDF reader. Check your connection and try again.</p></div>';return}
   const out=[];for(const f of files){try{const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const r=parsePrime(await pdfLines(doc));r.file=f.name;out.push(r)}catch(e){out.push({file:f.name,warnings:['Could not read this PDF.'],fixed:[],credits:[],trips:{}})}}
