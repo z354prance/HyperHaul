@@ -470,7 +470,8 @@ function openTpl(){if(!canWrite)return toast('Saving is not available here.');tp
   $('#dBody').innerHTML=`<div style="padding:16px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px"><p class="small mut" style="margin:0">Leave an amount blank for lines that change every week, like the mileage charge.</p><div class="tpl" id="tplTable"></div><div class="acts"><button type="button" class="btn" id="tplAdd">Add line</button><span class="small mut" id="tplMsg"></span><button type="button" class="save" id="tplSave">Save</button></div></div>`;drawTpl();
   const tb=$('#tplTable');
   tb.addEventListener('input',e=>{const el=e.target.closest('[data-t]');if(!el)return;const i=tplDraft[+el.dataset.t];i[el.dataset.f]=el.dataset.f==='amt'?(el.value===''?null:+el.value):el.value;$('#tplMsg').textContent='Unsaved changes'});
-  tb.addEventListener('change',e=>{if(e.target.matches('.ta,.tg'))drawTpl()});
+  const tplTot=()=>{const t=$('#tplTable .trow.tot b:last-child');if(t)t.textContent=money(tplDraft.reduce((a,i)=>a+(+i.amt||0),0),2)};
+  tb.addEventListener('input',tplTot);/* update only the total: redrawing the rows would replace the box being clicked into */
   tb.addEventListener('click',e=>{const b=e.target.closest('[data-tx]');if(!b)return;tplDraft.splice(+b.dataset.tx,1);drawTpl();$('#tplMsg').textContent='Unsaved changes'});
   $('#tplAdd').onclick=()=>{tplDraft.push({name:'',group:'Other fixed',amt:null});drawTpl();$('#tplTable .trow:nth-last-child(2) .tn')?.focus()};
   $('#tplSave').onclick=async()=>{try{await db.doc('meta/fixedTemplate').set({items:tplDraft.filter(i=>i.name)});tplDraft=null;dlg.close();toast('Template saved.')}catch(e){$('#tplMsg').textContent='Could not save the template.'}};
