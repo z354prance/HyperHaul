@@ -25,17 +25,17 @@ button,input,select{font:inherit;font-size:16px;color:inherit}button{cursor:poin
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <style>
-.top{position:sticky;top:0;z-index:8;background:linear-gradient(100deg,#0b0b12 10%,var(--sign) 75%);color:#fff;border-bottom:3px solid var(--acc);padding-top:env(safe-area-inset-top)}
+.top{position:sticky;top:0;z-index:8;--plaid:repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,transparent 0 7px,rgba(255,45,149,.6) 7px 9px,transparent 9px 20px,rgba(8,8,14,.55) 20px 38px,transparent 38px 47px,rgba(200,16,46,.55) 47px 51px,transparent 51px 64px),repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,45,149,.6) 7px 9px,transparent 9px 20px,rgba(8,8,14,.55) 20px 38px,transparent 38px 47px,rgba(200,16,46,.55) 47px 51px,transparent 51px 64px),repeating-linear-gradient(90deg,rgba(91,33,182,.5) 0 16px,transparent 16px 64px),repeating-linear-gradient(0deg,rgba(91,33,182,.5) 0 16px,transparent 16px 64px),#141f52;background:linear-gradient(100deg,rgba(9,9,15,.82) 0%,rgba(9,9,15,.45) 48%,rgba(9,9,15,.2) 100%),var(--plaid);color:#fff;border-bottom:3px solid var(--acc);padding-top:env(safe-area-inset-top)}
 .topin{display:flex;align-items:center;gap:12px;max-width:1440px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
 .brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;flex:1;min-width:0}
 .brand .badge{width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 6px #0008)}
 .bt{display:flex;flex-direction:column;min-width:0;line-height:1.15}.bt #coLine{font-size:12px;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bt b{font-family:Audiowide,Overpass,sans-serif;font-weight:400;font-size:24px;letter-spacing:.02em}
-.top select{background:#ffffff1f;border:1.5px solid #ffffff55;border-radius:10px;color:#fff;padding:6px 8px;min-height:40px;font-weight:700}
+.top select{background:#0c0c16b3;border:1.5px solid #ffffff55;border-radius:10px;color:#fff;padding:6px 8px;min-height:40px;font-weight:700}
 .top select option{color:#000}
 .setg{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));align-items:start;margin-top:14px}.setg .card{margin:0}
 #themeSeg button[aria-checked=true]{background:var(--ink);color:var(--bg)}
-.tbtn{width:42px;height:42px;flex:none;border-radius:12px;background:#ffffff1f;border:1.5px solid #ffffff55;color:#fff;display:grid;place-items:center;padding:0}.tbtn svg{width:21px;height:21px}.tbtn:hover{background:#ffffff33}
+.tbtn{width:42px;height:42px;flex:none;border-radius:12px;background:#0c0c16b3;border:1.5px solid #ffffff55;color:#fff;display:grid;place-items:center;padding:0}.tbtn svg{width:21px;height:21px}.tbtn:hover{background:#2a1a6ecc}
 .add{background:var(--acc);color:#16000b;border:0;border-radius:12px;font-weight:800;padding:10px 18px;min-height:44px;box-shadow:0 4px 14px #ff2d9540}
 .sync:empty{display:none}.sync{font-size:12px;opacity:.9;color:#ffd1e6;max-width:1440px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shell{display:flex;max-width:1440px;margin:0 auto}
@@ -337,6 +337,7 @@ form.f .lines{grid-column:1/-1;display:grid;gap:6px}form.f .ln{display:grid;grid
 .sids{display:flex;flex-wrap:wrap;gap:6px}.sid{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:#ffffff1f;border:1px solid #ffffff40}.sid.dim{font-weight:600;opacity:.75}.sc{font-size:13px;opacity:.8}
 .sedit{align-self:flex-start;min-height:38px;padding:0 16px;border-radius:12px;border:1.5px solid #ffffff66;background:#ffffff1a;color:#fff;font:inherit;font-weight:800;cursor:pointer}.sedit:hover{background:#ffffff33}
 @media(max-width:480px){.sprof{flex-wrap:wrap}.sbadge{width:60px;height:60px}.sedit{order:3;width:100%}}
+@keyframes ludicrous{0%{background-position:0 0}100%{background-position:-2400px 0,0 0,-2400px 0,0 0,-2400px 0,0 0,0 0}}.top.plaid{animation:ludicrous 1.4s cubic-bezier(.6,0,.2,1)}
 .mhd{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:2px 2px -4px}.addm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.addm2 button{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border-radius:14px;border:1.5px dashed var(--ln);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.addm2 button:active{transform:scale(.97)}.addm2 svg{width:22px;height:22px;flex:none;color:var(--acc)}.addm2 span{display:flex;flex-direction:column;min-width:0}.addm2 b{font-size:14px;line-height:1.2}.addm2 small{font-size:12px;color:var(--mut)}.adds .li{min-height:58px}.ic.ai{background:light-dark(#fde7f2,#2a1022);color:var(--acc)}.ic.ai svg{width:22px;height:22px}
 .kswitch{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 2px}.kswitch button{flex:none;border:1.5px solid var(--ln);background:var(--bg);color:var(--mut);border-radius:99px;padding:7px 14px;min-height:38px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.kswitch button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#16000b}
 .kindpick{padding:16px 18px;display:grid;gap:10px}.kindpick button{text-align:left;border:1.5px solid var(--ln);background:var(--bg);border-radius:12px;padding:12px 16px;font-weight:800;font-size:18px}
@@ -864,6 +865,8 @@ function renderSetInfo(){const t=$('#stoTxt');if(!t)return;const rb=S.receipts.r
   t.textContent=`${year}: ${[n('fuel','fuel stop'),n('trips','trip'),n('expenses','expense'),n('fixed','settlement'),n('receipts','receipt')].join(', ')}${S.receipts.length?` (${kb(rb)})`:''}. Years with data: ${(S.years.length?[...S.years].sort().join(', '):year)}.`;
   $('#aboutTxt').textContent=window.LOCAL_APP?'Running on your own server. Your data stays in the app data folder.':'Running in claude.ai. Your data is saved to your claude.ai account.'}
 $('#coCancel').onclick=()=>{coEdit=false;renderCompany()};$('#helpRow').onclick=openHelp;
+document.querySelector('header.top .badge')?.addEventListener('click',()=>{const t=document.querySelector('header.top');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;t.classList.remove('plaid');void t.offsetWidth;t.classList.add('plaid');toast('Ludicrous speed!')});
+document.querySelector('header.top')?.addEventListener('animationend',e=>e.currentTarget.classList.remove('plaid'));
 async function connect(){subs.forEach(u=>u());subs=[];for(const k of['fuel','trips','expenses','fixed','students','studentpay','receipts'])S[k]=[];S.settings={};assets=await claude.use('assets');renderAll();
   db=await claude.use('db');const user=await claude.use('user');if(!db){$('#sync').textContent='Sign in to claude.ai to load your ledger.';$('#addBtn').disabled=true;return}
   try{const w=user?await user.can('data.write'):null;canWrite=w!==false}catch(e){canWrite=true}
