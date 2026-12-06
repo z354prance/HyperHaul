@@ -1,4 +1,4 @@
-/* Self-hosted adapter: gives the page the same claude.use('db' | 'user' | 'downloads') calls it uses on claude.ai,
+/* Self-hosted adapter: gives the page the same claude.use('db' | 'user' | 'downloads' | 'assets') calls it uses on claude.ai,
    backed by this server's REST API and live updates over Server-Sent Events. */
 (function () {
   const listeners = new Set();
@@ -52,7 +52,18 @@
       onSnapshot: (next, error) => subscribe(path, get, next, error),
     };
   }
+  const assets = {
+    upload: async blob => {
+      const r = await fetch('/api/assets', { method: 'POST', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob });
+      if (r.status === 401) { location.href = '/login.html'; throw { code: 'revoked' }; }
+      if (!r.ok) { let m = 'HTTP ' + r.status; try { m = (await r.json()).error || m; } catch {} throw { code: r.status === 413 ? 'quota_exceeded' : 'invalid_argument', message: m }; }
+      return r.json();
+    },
+    list: () => api('/api/assets'),
+    delete: id => api('/api/assets?id=' + enc(id), { method: 'DELETE' }).then(() => {}),
+  };
   const caps = {
+    assets,
     db: { doc: docRef, collection: collRef },
     user: { id: async () => 'owner', can: async () => true, canEdit: async () => true, isOwner: async () => true },
     downloads: {

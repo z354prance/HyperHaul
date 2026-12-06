@@ -21,7 +21,17 @@ db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS docs(path TEXT PRIMARY KEY, coll TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, updated INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS docs_coll ON docs(coll);
 CREATE TABLE IF NOT EXISTS auth(key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, created INTEGER NOT NULL, expires INTEGER NOT NULL, agent TEXT);`);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, created INTEGER NOT NULL, expires INTEGER NOT NULL, agent TEXT);
+CREATE TABLE IF NOT EXISTS blobs(id TEXT PRIMARY KEY, type TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL);`);
+// Receipt photos and PDFs are plain files in DATA_DIR/receipts, listed in the blobs table.
+const BLOB_DIR = path.join(DATA_DIR, 'receipts');
+fs.mkdirSync(BLOB_DIR, { recursive: true });
+const BLOB_TYPES = { 'image/webp': '.webp', 'image/jpeg': '.jpg', 'image/png': '.png', 'image/heic': '.heic', 'image/heif': '.heif', 'image/gif': '.gif', 'application/pdf': '.pdf' };
+const BLOB_MAX = 20 * 1024 * 1024;
+const blobFile = (id, type) => path.join(BLOB_DIR, id + (BLOB_TYPES[type] || ''));
+function readRaw(req, max) {
+  return new Promise((ok, bad) => { let n = 0; const c = []; req.on('data', d => { n += d.length; if (n > max) { bad(Object.assign(new Error('too large'), { tooLarge: true })); req.destroy(); } else c.push(d); }); req.on('end', () => ok(Buffer.concat(c))); req.on('error', bad); });
+}
 
 const SEG = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
 function split(p, wantDoc) {
@@ -49,6 +59,10 @@ const q = {
   sesDelOthers: db.prepare('DELETE FROM sessions WHERE token<>?'),
   sesDelAll: db.prepare('DELETE FROM sessions'),
   sesPurge: db.prepare('DELETE FROM sessions WHERE expires<?'),
+  blobPut: db.prepare('INSERT INTO blobs(id,type,size,created) VALUES(?,?,?,?)'),
+  blobGet: db.prepare('SELECT id, type, size FROM blobs WHERE id=?'),
+  blobAll: db.prepare('SELECT id, type, size, created FROM blobs ORDER BY created DESC'),
+  blobDel: db.prepare('DELETE FROM blobs WHERE id=?'),
 };
 
 // First start: load the seed (your starting records) if one is present.
@@ -168,6 +182,33 @@ http.createServer(async (req, res) => {
         q.put.run(p, s.coll, s.id, JSON.stringify(data), Date.now()); broadcast(p); return send(res, 200, { ok: true });
       }
       if (req.method === 'DELETE') { q.del.run(p); broadcast(p); return send(res, 200, { ok: true }); }
+    }
+    if (route === '/api/assets') {
+      if (req.method === 'POST') {
+        const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+        if (!BLOB_TYPES[type]) return send(res, 400, { error: 'Only photos and PDFs can be saved.' });
+        let buf; try { buf = await readRaw(req, BLOB_MAX); } catch (e) { return send(res, 413, { error: 'That file is over 20 MB.' }); }
+        if (!buf.length) return send(res, 400, { error: 'empty file' });
+        const id = crypto.randomBytes(12).toString('hex');
+        fs.writeFileSync(blobFile(id, type), buf);
+        q.blobPut.run(id, type, buf.length, Date.now());
+        return send(res, 200, { id, url: '/_blob/' + id, sizeBytes: buf.length, contentType: type });
+      }
+      if (req.method === 'GET') {
+        const rows = q.blobAll.all();
+        return send(res, 200, { assets: rows.map(b => ({ id: b.id, url: '/_blob/' + b.id, sizeBytes: b.size, contentType: b.type, created: b.created })), usage: { bytes: rows.reduce((a, b) => a + b.size, 0), count: rows.length } });
+      }
+      if (req.method === 'DELETE') {
+        const b = q.blobGet.get(url.searchParams.get('id') || '');
+        if (b) { try { fs.unlinkSync(blobFile(b.id, b.type)); } catch {} q.blobDel.run(b.id); }
+        return send(res, 200, { ok: true });
+      }
+    }
+    if (route.startsWith('/_blob/') && req.method === 'GET') {
+      const b = q.blobGet.get(route.slice(7));
+      if (!b || !fs.existsSync(blobFile(b.id, b.type))) return send(res, 404, { error: 'not found' });
+      res.writeHead(200, { 'Content-Type': b.type, 'Content-Length': b.size, 'Cache-Control': 'private, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox" });
+      return fs.createReadStream(blobFile(b.id, b.type)).pipe(res);
     }
     if (route === '/api/backup') {
       const out = {}; for (const r of q.all.all()) out[r.path] = JSON.parse(r.data);

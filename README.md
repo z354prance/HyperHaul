@@ -67,8 +67,15 @@ The PDF reader (pdf.js) is bundled, so uploads work without internet access.
 
 ## Reports
 
-The **Reports** tab has eight reports: profit & loss, trip profitability, revenue by customer, fuel by month & state, expense detail, fixed costs, students & training, and a tax worksheet.
+The **Reports** tab has nine reports: profit & loss, trip profitability, revenue by customer, fuel by month & state, expense detail, fixed costs, students & training, a tax worksheet, and a **tax package with receipts**.
+The tax package is one HTML file for your tax preparer. It combines the P&L, tax worksheet, expense detail, fixed costs, fuel by state and students, and builds in every receipt image full size. Each receipt is numbered (R1, R2…) and matched to its expense. PDF receipts are turned into page images.
 Each one can cover the full year, a quarter, a month or a custom date range. You can download a report as a CSV or as a printable page, or use **Print** to save it as a PDF.
+
+## Receipts
+
+Attach receipt photos or PDFs to expenses: tap **Photo** (camera) or **Upload** in an expense, or use **+ → Snap a receipt** to save one to the **Receipts** vault and attach it later.
+Photos are resized to 1800 px and saved as WebP (JPEG on browsers that can't make WebP), usually 100–250 KB each.
+On your own server they're plain files in `/data/receipts/`, so back up the whole `/data` folder (on Unraid: `/mnt/user/appdata/hyperhaul`).
 
 ## Signing in
 
@@ -85,6 +92,7 @@ Use HTTPS (Tailscale, a Cloudflare Tunnel, or a reverse proxy) before you open H
 
 - In the app, **Settings → Data → Full backup (JSON)** downloads everything.
 - The database itself is `/data/ledger.db` inside the container. To copy it out, run `docker cp hyperhaul:/data/ledger.db .`
+- Receipt files are in `/data/receipts/`. The JSON backup doesn't include them, so back up the whole `/data` folder (on Unraid, `/mnt/user/appdata/hyperhaul`).
 
 ## Settings
 
