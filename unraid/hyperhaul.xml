@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>hyperhaul</Name>
+  <Repository>ghcr.io/z354prance/hyperhaul:latest</Repository>
+  <Registry>https://github.com/z354prance/hyperhaul/pkgs/container/hyperhaul</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/z354prance/hyperhaul/issues</Support>
+  <Project>https://github.com/z354prance/hyperhaul</Project>
+  <Overview>Hyperhaul — a self-hosted ledger for an over-the-road owner-operator. Fuel, trips, expenses, fixed settlement costs, students, quarterly tax estimates and reports, with Prime settlement PDF import. Everything is stored in one SQLite file in the appdata folder.&#xD;
+&#xD;
+To start with your existing records, put seed.json in the appdata folder before the first start.</Overview>
+  <Category>Productivity: Tools:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/z354prance/hyperhaul/main/unraid/hyperhaul.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/z354prance/hyperhaul/main/public/icon.png</Icon>
+  <ExtraParams/>
+  <PostArgs/>
+  <CPUset/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="Web UI port" Target="8080" Default="8080" Mode="tcp" Description="Port for the Hyperhaul web app." Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="App data" Target="/data" Default="/mnt/user/appdata/hyperhaul" Mode="rw" Description="Holds ledger.db (your database). Put seed.json here before the first start to load your records." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/hyperhaul</Config>
+  <Config Name="Password" Target="APP_PASSWORD" Default="" Mode="" Description="Password for the app (any username). Required if you reach it from outside your home network." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User ID the app runs as (Unraid default: 99 = nobody)." Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group ID the app runs as (Unraid default: 100 = users)." Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+  <Config Name="Time zone" Target="TZ" Default="America/Chicago" Mode="" Description="Time zone for logs." Type="Variable" Display="advanced" Required="false" Mask="false">America/Chicago</Config>
+</Container>

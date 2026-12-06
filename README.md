@@ -26,6 +26,23 @@ To use it from your phone, open `http://<your computer's IP>:8080`. Then use "Ad
 
 To stop it, run `docker compose down`. Your data stays in the `ledger-data` volume.
 
+## Unraid
+
+The container image is built automatically by GitHub Actions and published as `ghcr.io/z354prance/hyperhaul:latest`.
+
+1. Load the template. Open the Unraid web terminal (the **>_** icon at the top right) and run:
+
+   ```
+   wget -O /boot/config/plugins/dockerMan/templates-user/my-hyperhaul.xml https://raw.githubusercontent.com/z354prance/hyperhaul/main/unraid/hyperhaul.xml
+   ```
+
+2. (Optional) Copy your `seed.json` to `/mnt/user/appdata/hyperhaul/` to start with your existing records.
+3. Go to **Docker → Add Container** and choose **hyperhaul** from the **Template** list (under User templates). Set a **Password**, then click **Apply**.
+4. Open `http://<unraid-ip>:8080`.
+
+The app runs as `nobody:users` (99:100), like other Unraid containers. Your database is at `/mnt/user/appdata/hyperhaul/ledger.db`.
+If the pull fails with "denied", make the package public on GitHub: open your profile, go to **Packages → hyperhaul → Package settings**, and change the visibility to **Public**.
+
 ## Without compose
 
 ```
