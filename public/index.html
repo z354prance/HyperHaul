@@ -353,6 +353,7 @@ header.top.ludic .badge{animation:shake .08s linear infinite}@keyframes shake{0%
 .plist{border:1px solid var(--ln);border-radius:14px;overflow:hidden}.pst{display:flex;align-items:flex-start;gap:10px;padding:0 12px;border-top:1px solid var(--ln)}.pst:first-child{border-top:0}.pst.bad{background:light-dark(#fff1f2,#2a0f14)}.pcb{padding:15px 0 0;flex:none}.pcb input{width:18px;height:18px;accent-color:var(--acc)}
 .pst details{flex:1;min-width:0}.pst summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none}.pst summary::-webkit-details-marker{display:none}.pst .pd{font-weight:800;min-width:4.5em}.pst .pt{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px}.pst .pa{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.pst details[open]{padding-bottom:12px}
 .tag.ok{background:light-dark(#dcfce7,#12331f);color:light-dark(#166534,#6ee7a0)}
+.unk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15em);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.unk>span{display:flex;flex-direction:column;gap:2px}.unk select{min-height:42px}@media(max-width:560px){.unk{grid-template-columns:minmax(0,1fr)}}
 .mhd{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:2px 2px -4px}.addm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.addm2 button{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border-radius:14px;border:1.5px dashed var(--ln);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.addm2 button:active{transform:scale(.97)}.addm2 svg{width:22px;height:22px;flex:none;color:var(--acc)}.addm2 span{display:flex;flex-direction:column;min-width:0}.addm2 b{font-size:14px;line-height:1.2}.addm2 small{font-size:12px;color:var(--mut)}.adds .li{min-height:58px}.ic.ai{background:light-dark(#fde7f2,#2a1022);color:var(--acc)}.ic.ai svg{width:22px;height:22px}
 .kswitch{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 2px}.kswitch button{flex:none;border:1.5px solid var(--ln);background:var(--bg);color:var(--mut);border-radius:99px;padding:7px 14px;min-height:38px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.kswitch button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#16000b}
 .kindpick{padding:16px 18px;display:grid;gap:10px}.kindpick button{text-align:left;border:1.5px solid var(--ln);background:var(--bg);border-radius:12px;padding:12px 16px;font-weight:800;font-size:18px}
@@ -377,7 +378,7 @@ const GROUPS=['Truck payment & lease','Insurance','Permits & road taxes','Prime 
 const TYPES={diesel:'Diesel',reefer:'Reefer',def:'DEF'};
 const KIND={receipts:'receipt',fuel:'fuel stop',trips:'trip',expenses:'expense',fixed:'settlement week',students:'student',studentpay:'student pay'};
 let db=null,canWrite=false,year=String(new Date().getFullYear()),subs=[];
-const S={receipts:[],fuel:[],trips:[],expenses:[],fixed:[],students:[],studentpay:[],settings:{},tmpl:[],importMeta:{},company:{},years:[]};
+const S={receipts:[],fuel:[],trips:[],expenses:[],fixed:[],students:[],studentpay:[],settings:{},tmpl:[],importMeta:{},company:{},years:[],primeCodes:{}};
 const F={type:'all',fMonth:'',fQ:'',tMonth:'',tQ:'',eCat:'',eMonth:'',eQ:'',lim:{fuel:150,trips:150,expenses:150}};
 
 /* ---------- derived ---------- */
@@ -637,50 +638,68 @@ const PRIME_REPAIR=new Set(['SH','UR','AU','D4']);/* Prime shop invoices: repair
 const PRIME_IGNORE=new Set(['WA','UT','TI']);/* advances (your own money paid back) and tire purchases paid from the tire reserve */
 const PRIME_CREDIT={ET:'EZ Pass toll pay',VT:'Service incentive',YT:'Safety incentive',VS:'Service incentive',YS:'Safety incentive',DL:'Transit delay pay',PS:'Stop / pickup pay',EB:'Extra pay',SV:'Shuttle pay',XL:'Driver reimbursement',DT:'Detention',EP:'Extra pay',LR:'Longevity',HT:'Toll pay'};
 const PRIME_SKIP=new Set(['UF','UE','RF','TW','WI','UW','EF','PB']);/* fuel, washes (already in your logs), emergency-fund and performance-bond savings */
-const NUM=/^-?[\d,]*\.\d\d[-+]?$/,val=t=>{const neg=/-$/.test(t)||t.startsWith('-');const v=parseFloat(t.replace(/[-+,]/g,''));return neg?-v:v};
-function parsePrime(lines){
-  const txt=lines.join('\n'),R={date:null,fixed:[],fuelDiscount:0,credits:[],trips:{},student:null,warnings:[]};
-  const dm=txt.match(/SETTLEMENTS DATE:\s*(\d\d)\/(\d\d)\/(\d\d)/)||txt.match(/WEEK ENDING\s*(\d\d)\/(\d\d)\/(\d\d)/)||txt.match(/PAYROLL ENDING\s*(\d\d)\/(\d\d)\/(\d\d)/);if(dm)R.date=`20${dm[1]}-${dm[2]}-${dm[3]}`;else R.warnings.push('No settlement date found — is this a Prime settlement statement?');
+const NUM=/^\(?-?\$?[\d,]*\.\d\d\)?[-+]{0,2}$/,val=t=>{const neg=/-\+?$/.test(t)||t.startsWith('-')||/^\(.*\)$/.test(t.replace(/[-+]+$/,''));const v=parseFloat(t.replace(/[-+,$()]/g,''));return neg?-v:v};
+/* Reading a Prime statement line by line. Built to bend if Prime changes things: section titles are matched loosely, the order #, sequence and
+   date columns may be missing or moved, amounts are read from the right, and any code it doesn't know is flagged for you to name in the review. */
+const PRIME_SECS=[[/REVENUE\s+SECTION/i,'rev'],[/REIMBURSE?MENTS?\s+SECTION/i,'reimb'],[/DEDUCTIONS?\s+SECTION/i,'ded'],[/WAGE\s+EXPENSES?/i,'wage'],[/^\s*ACCOUNTS\s*$|OPERATING\s+STATEMENT|SETTLEMENT\s+RECAP|^\s*INTEREST\s*$|PAYROLL\s+RECAP/i,'']];
+function primeLine(l){const t=l.trim().split(/\s+/);if(t.length<2||!/^[A-Z0-9]{2}$/.test(t[0]))return null;let i=1,order=null,mmdd=null;
+  if(/^[A-Z0-9]{7}$/.test(t[i]||'')&&/\d{4}/.test(t[i]))order=t[i++];
+  if(/^\d\d$/.test(t[i]||'')&&/^\d{1,2}$/.test(t[i+1]||'')&&/^\d{4}$/.test(t[i+2]||''))i++;
+  if(/^\d{1,2}$/.test(t[i]||'')&&/^\d{4}$/.test(t[i+1]||''))i++;
+  if(/^\d{4}$/.test(t[i]||'')&&+t[i].slice(0,2)>=1&&+t[i].slice(0,2)<=12){mmdd=t[i];i++}
+  if(!order&&!mmdd)return null;
+  const rest=t.slice(i);while(rest.length&&/^([#*+]+|SOLO|TEAM)$/i.test(rest[rest.length-1]))rest.pop();const nums=[];while(rest.length&&NUM.test(rest[rest.length-1]))nums.unshift(rest.pop());
+  return{code:t[0],order:order&&/^\d{7}$/.test(order)?order:null,ref:order,mmdd,nums,desc:rest.join(' '),text:t.slice(i).join(' ')}}
+function parsePrime(lines,file){
+  const txt=lines.join('\n'),R={date:null,fixed:[],fuelDiscount:0,credits:[],trips:{},student:null,warnings:[],unknown:[]},learned=S.primeCodes||{};
+  const dm=txt.match(/SETTLEMENTS?\s+DATE:?\s*(\d\d)\/(\d\d)\/(\d\d)/i)||txt.match(/WEEK\s+ENDING:?\s*(\d\d)\/(\d\d)\/(\d\d)/i)||txt.match(/PAYROLL\s+ENDING:?\s*(\d\d)\/(\d\d)\/(\d\d)/i);
+  if(dm)R.date=`20${dm[1]}-${dm[2]}-${dm[3]}`;
+  else{const fm=String(file||'').match(/(20\d\d)(\d\d)(\d\d)/);if(fm){const d=new Date(+fm[1],+fm[2]-1,+fm[3]);d.setDate(d.getDate()+((5-d.getDay()+7)%7));R.date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;R.warnings.push(`No settlement date printed; using ${fmtD(R.date)} from the file name. Check it's the right week.`)}
+    else R.warnings.push('No settlement date found — is this a Prime settlement statement?')}
   let sec='';const fx={},extra=[],cred={};const wage={wages:0,taxes:0,workComp:0,other:0,code:''};const sum={rev:0,ded:0,wage:0,reimb:0};const addFx=(n,g,a)=>{fx[n+'|'+g]=(fx[n+'|'+g]||0)+a};
-  for(const raw of lines){const l=raw.trim();
-    if(/REVENUE SECTION/.test(l)){sec='rev';continue}if(/REIMBURSEMENT SECTION/.test(l)){sec='reimb';continue}if(/DEDUCTION SECTION/.test(l)){sec='ded';continue}if(/WAGE EXPENSE/.test(l)){sec='wage';continue}if(/^\s*ACCOUNTS\s*$|OPERATING STATEMENT|SETTLEMENT RECAP/.test(l)){sec='';continue}
-    if(!sec)continue;const m=l.match(/^([A-Z0-9]{2})\s+(?:([A-Z0-9]{7})\s+)?(?:(\d\d)\s+)?(\d{1,2})\s+(\d{4})\s+(.+)$/);if(!m)continue;
-    const [,code,order,,,,rest]=m,toks=rest.split(' ');while(toks.length&&/^[#*]+$/.test(toks[toks.length-1]))toks.pop();
-    if(sec==='rev'){let amt=null;const plus=rest.match(/(-?[\d,]*\.\d\d)(-?)\s*\+/);if(plus)amt=val(plus[1]+plus[2]);else{for(let i=toks.length-1;i>=0;i--)if(NUM.test(toks[i])){amt=val(toks[i]);break}}if(amt==null)continue;sum.rev+=amt;if(!amt)continue;if(code==='LM'){R.credits.push({name:'Lumper reimbursement',amt});continue}
-      const desc=rest.replace(/[\d,.+\-\s]+(SOLO|TEAM)?\s*$/,'').trim();
-      if(order&&/^\d{7}$/.test(order)){const t=R.trips[order]||(R.trips[order]={trip:order,lineHaul:0,fsc:0,other:0,route:'',miles:null});
-        if(code==='RV'){t.lineHaul+=amt;const mi=rest.match(/TRIP REVENUE\s+(\d+)/);if(mi){t.miles=+mi[1];t.mmdd=m[5]}}else if(code==='FS'||code==='FN')t.fsc+=amt;else t.other+=amt}
-      else R.credits.push({name:PRIME_CREDIT[code]||desc||code,amt})}
-    if(sec==='ded'){const nums=[];while(toks.length&&NUM.test(toks[toks.length-1]))nums.unshift(toks.pop());if(!nums.length)continue;const desc=toks.join(' ');sum.ded+=val(nums[nums.length>=2?1:0]);
+  const unknown=(sk,p,amt)=>{const key=sk+':'+p.code,u=learned[key];const name=(p.desc||p.code).replace(/\s+A\d{6}.*$/,'').trim();
+    if(u){if(u.as==='ignore')return;if(u.as==='income'){extra.push({kind:'credit',name:u.name||name,amt:sk==='ded'?-amt:amt});return}extra.push({kind:'fixed',name:u.name||name,group:u.group||'Other fixed',amt:sk==='ded'?amt:-amt});return}
+    R.unknown.push({key,sec:sk,code:p.code,desc:name,amt});extra.push({kind:sk==='ded'?'fixed':'credit',name,group:'Other fixed',amt,code:key})};
+  for(const raw of lines){const l=raw.trim();let hit=null;for(const[re,v]of PRIME_SECS)if(re.test(l)){hit=v;break}if(hit!==null){sec=hit;continue}
+    if(!sec)continue;const p=primeLine(l);if(!p||!p.nums.length)continue;const{code,order,desc,nums}=p;
+    if(sec==='rev'){const amt=val(nums[nums.length-1]);sum.rev+=amt;if(!amt)continue;if(code==='LM'){R.credits.push({name:'Lumper reimbursement',amt});continue}
+      if(order){const t=R.trips[order]||(R.trips[order]={trip:order,lineHaul:0,fsc:0,other:0,route:'',miles:null});
+        if(code==='RV'){t.lineHaul+=amt;const mi=p.text.match(/TRIP\s+REVENUE\s+(\d+)/i);if(mi){t.miles=+mi[1];t.mmdd=p.mmdd}}else if(code==='FS'||code==='FN')t.fsc+=amt;else t.other+=amt;continue}
+      if(PRIME_CREDIT[code]){R.credits.push({name:PRIME_CREDIT[code],amt});continue}unknown('rev',p,amt);continue}
+    if(sec==='ded'){const amt=val(nums[nums.length>=2?1:0]);sum.ded+=amt;
       if(code==='UD'||code==='RD'||code==='ED'){R.fuelDiscount+=-val(nums[nums.length-1]);continue}
       if(code==='BB'){R.credits.push({name:'Truck wash discount',amt:-val(nums[nums.length-1])});continue}
-      if(code==='PF'){wage.other+=val(nums[nums.length-1]);continue}
-      if(PRIME_SKIP.has(code)||PRIME_IGNORE.has(code))continue;
-      const amt=val(nums[nums.length>=2?1:0]);
-      if(PRIME_REPAIR.has(code)){const inv=(desc.match(/Inv#\s*(\S+)/)||[])[1],what=desc.replace(/Inv#\s*\S+/,'').replace(/\s+A\d{6}$/,'').trim().toLowerCase();extra.push({name:'Prime shop'+(what?': '+what:'')+(inv?` (inv ${inv})`:''),group:'Repairs (Prime shop)',amt});continue}
-      const [name,group]=PRIME_FIXED[code]||[desc.replace(/\s+A\d{6}$/,'')||code,'Other fixed'];addFx(name,group,amt)}
-    if(sec==='reimb'){const nums=[];while(toks.length&&NUM.test(toks[toks.length-1]))nums.unshift(toks.pop());if(!nums.length)continue;const amt=val(nums[nums.length>=2?1:0]),desc=toks.join(' ');sum.reimb+=amt;if(!amt)continue;
+      if(code==='PF'){wage.other+=amt;continue}
+      if(PRIME_SKIP.has(code)||PRIME_IGNORE.has(code)||!amt)continue;
+      if(PRIME_REPAIR.has(code)){const inv=(desc.match(/Inv#\s*(\S+)/i)||[])[1],what=desc.replace(/Inv#\s*\S+/i,'').replace(/\s+A\d{6}$/,'').trim().toLowerCase();extra.push({kind:'fixed',name:'Prime shop'+(what?': '+what:'')+(inv?` (inv ${inv})`:''),group:'Repairs (Prime shop)',amt});continue}
+      if(PRIME_FIXED[code]){const[n,g]=PRIME_FIXED[code];addFx(n,g,amt);continue}unknown('ded',p,amt);continue}
+    if(sec==='reimb'){const amt=val(nums[nums.length>=2?1:0]);sum.reimb+=amt;if(!amt)continue;
       if(code==='EF'||code==='NT'||code==='NU')continue;/* emergency-fund withdrawals and tire-reserve offsets */
-      if(/FUEL DISC/.test(desc)){R.fuelDiscount+=amt;continue}
+      if(/FUEL\s+DISC/i.test(desc)){R.fuelDiscount+=amt;continue}
       if(/^(DF|DU|WC|WD|2S)$/.test(code)&&/REIMB/i.test(desc)){cred['Student pay reimbursed']=(cred['Student pay reimbursed']||0)+amt;continue}
       if(code==='SF'||code==='SR'){addFx('Fuel tax refunds','Permits & road taxes',-amt);continue}
-      if(PRIME_REPAIR.has(code)||code==='AW'){extra.push({name:'Prime shop repair reimbursed',group:'Repairs (Prime shop)',amt:-amt});continue}
+      if(PRIME_REPAIR.has(code)||code==='AW'){extra.push({kind:'fixed',name:'Prime shop repair reimbursed',group:'Repairs (Prime shop)',amt:-amt});continue}
       if(PRIME_FIXED[code]){const[n,g]=PRIME_FIXED[code];addFx(n+' refund',g,-amt);continue}
-      const nm=code==='RF'?'Reefer fuel reimbursed':/^(WI|TW|UW)$/.test(code)?'Washes reimbursed':'Prime reimbursement: '+(desc.replace(/\s+A\d{6}.*$/,'').toLowerCase()||code);cred[nm]=(cred[nm]||0)+amt}
-    if(sec==='wage'){const nums=[];while(toks.length&&NUM.test(toks[toks.length-1]))nums.unshift(toks.pop());if(!nums.length)continue;const a=val(nums[nums.length-1]);sum.wage+=a;const fm=rest.match(/FOR\s+([A-Z0-9]{4,8})/);if(fm)wage.code=fm[1];
+      if(code==='RF'){cred['Reefer fuel reimbursed']=(cred['Reefer fuel reimbursed']||0)+amt;continue}
+      if(/^(WI|TW|UW)$/.test(code)){cred['Washes reimbursed']=(cred['Washes reimbursed']||0)+amt;continue}
+      unknown('reimb',p,amt);continue}
+    if(sec==='wage'){const a=val(nums[nums.length-1]);sum.wage+=a;const fm=p.text.match(/FOR\s+([A-Z0-9]{4,8})/i);if(fm)wage.code=fm[1];
       if(code==='WD')wage.wages+=a;else if(code==='DF'||code==='DU')wage.taxes+=a;else if(code==='WC')wage.workComp+=a;else wage.other+=a}}
-  R.fixed=[...Object.entries(fx).map(([k,amt])=>{const[name,group]=k.split('|');return{name,group,amt:Math.round(amt*100)/100}}),...extra.map(i=>({...i,amt:Math.round(i.amt*100)/100}))].filter(i=>i.amt);
-  for(const c of R.credits)cred[c.name]=(cred[c.name]||0)+c.amt;R.credits=Object.entries(cred).map(([name,amt])=>({name,amt:Math.round(amt*100)/100})).filter(c=>c.amt);
+  for(const e of extra)if(e.kind==='credit'&&!e.code){cred[e.name]=(cred[e.name]||0)+e.amt}
+  R.fixed=[...Object.entries(fx).map(([k,amt])=>{const[name,group]=k.split('|');return{name,group,amt:Math.round(amt*100)/100}}),...extra.filter(e=>e.kind==='fixed').map(({kind,...i})=>({...i,amt:Math.round(i.amt*100)/100}))].filter(i=>i.amt);
+  for(const c of R.credits)cred[c.name]=(cred[c.name]||0)+c.amt;
+  R.credits=[...Object.entries(cred).map(([name,amt])=>({name,amt:Math.round(amt*100)/100})),...extra.filter(e=>e.kind==='credit'&&e.code).map(({kind,group,...c})=>({...c,amt:Math.round(c.amt*100)/100}))].filter(c=>c.amt);
   R.fuelDiscount=Math.round(R.fuelDiscount*100)/100;
-  for(const t of Object.values(R.trips)){const rm=txt.match(new RegExp(t.trip+'[^\\n]*TRIP REVENUE[^\\n]*\\n([^\\n]*)'));if(rm&&!NUM.test(rm[1].trim().split(' ')[0]))t.route=rm[1].replace(/\s[\d.]+$/,'').trim();for(const k of['lineHaul','fsc','other'])t[k]=Math.round(t[k]*100)/100}
-  if(wage.wages||wage.taxes||wage.workComp){const em=txt.match(new RegExp('EMPLOYEE:\\s*'+(wage.code||'[A-Z0-9]+')+'\\s+([A-Z][A-Z .\'-]+?)\\s+(SICK|\\n)'));const nm=em?em[1].trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):(wage.code||'Student');
+  for(const t of Object.values(R.trips)){const rm=txt.match(new RegExp(t.trip+'[^\\n]*TRIP REVENUE[^\\n]*\\n([^\\n]*)','i'));if(rm&&!NUM.test(rm[1].trim().split(' ')[0])&&!primeLine(rm[1]))t.route=rm[1].replace(/\s[\d.]+$/,'').trim();for(const k of['lineHaul','fsc','other'])t[k]=Math.round(t[k]*100)/100}
+  if(wage.wages||wage.taxes||wage.workComp){const em=txt.match(new RegExp('EMPLOYEE:?\\s*'+(wage.code||'[A-Z0-9]+')+'\\s+([A-Z][A-Z .\'-]+?)\\s+(SICK|\\n)','i'));const nm=em?em[1].trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):(wage.code||'Student');
     const seat=[...txt.matchAll(/(?:^|\n)\s*(\d\d)\/(\d\d) (?:MON|TUE|WED|THU|FRI|SAT|SUN) \S{1,3} \S{1,2} ([^\n]*)/g)].filter(x=>{const n=x[3].match(/\d*\.\d+/g)||[];return n.length&&+n[n.length-1]>0}).map(x=>x[1]+'-'+x[2]);
     R.student={name:nm,code:wage.code,wages:+wage.wages.toFixed(2),taxes:+wage.taxes.toFixed(2),workComp:+wage.workComp.toFixed(2),other:+wage.other.toFixed(2),firstDay:seat[0]?`${R.date?.slice(0,4)||''}-${seat[0]}`:null}}
   else if(wage.other)R.fixed.push({name:'Payroll fee',group:'Prime fees & services',amt:+wage.other.toFixed(2)});
   const pr=re=>{const m=txt.match(re);return m?val(m[1]+(m[2]||'')):null},chk=[];
-  const tRev=pr(/TOTAL REV\s+([\d,]*\.\d\d)(-?)/),tDed=pr(/TOTAL DEDUCTIONS FROM TRUCK\s+([\d,]*\.\d\d)(-?)/),tWage=pr(/TOTAL WAGE EXPENSE:?\s+([\d,]*\.\d\d)(-?)/),tReimb=pr(/TOTAL REIMBURSED:?\s+([\d,]*\.\d\d)(-?)/);
+  const tRev=pr(/TOTAL\s+REV(?:ENUE)?\s+([\d,]*\.\d\d)(-?)/i),tDed=pr(/TOTAL\s+DEDUCTIONS\s+FROM\s+TRUCK\s+([\d,]*\.\d\d)(-?)/i),tWage=pr(/TOTAL\s+WAGE\s+EXPENSE:?\s+([\d,]*\.\d\d)(-?)/i),tReimb=pr(/TOTAL\s+REIMBURSED:?\s+([\d,]*\.\d\d)(-?)/i);
   if(tRev!=null)chk.push(['Revenue',sum.rev,tRev]);if(tDed!=null)chk.push(['Deductions',sum.ded,tDed]);if(tWage!=null)chk.push(['Student wages & taxes',sum.wage,tWage]);if(tReimb!=null)chk.push(['Reimbursements',sum.reimb,tReimb]);
   R.check=chk.map(([n,a,b])=>({name:n,got:Math.round(a*100)/100,want:b,ok:Math.abs(a-b)<.015}));
+  if(R.date&&!chk.length)R.warnings.push("Couldn't find Prime's printed totals on this statement, so the numbers couldn't be double-checked.");
   return R}
 
 /* ---------- Prime statement upload ---------- */
@@ -699,7 +718,7 @@ async function pageMask(doc,i){const page=await doc.getPage(i),ol=await page.get
   if(best.bitmap)g.drawImage(best.bitmap,0,0);else if(best.data&&best.data.length===W*H*4)g.putImageData(new ImageData(new Uint8ClampedArray(best.data),W,H),0,0);else return null;
   const d=g.getImageData(0,0,W,H).data,ink=new Uint8Array(W*H);let n=0;for(let q=0,p=0;q<ink.length;q++,p+=4){const on=d[p+3]>127&&d[p]+d[p+1]+d[p+2]<384?1:0;ink[q]=on;n+=on}
   if(n>ink.length/2)for(let q=0;q<ink.length;q++)ink[q]^=1;return{W,H,ink}}
-function gridRead({W,H,ink}){const f=Math.max(1,Math.round(W/1000)),P=7*f,Q=15*f,cx=new Float64Array(P),cy=new Float64Array(Q);
+function gridRead({W,H,ink},f){f=f||Math.max(1,Math.round(W/1000));const P=7*f,Q=15*f,cx=new Float64Array(P),cy=new Float64Array(Q);
   for(let y=0;y<H;y++){const r=y*W;for(let x=0;x<W;x++)if(ink[r+x]){cx[x%P]++;cy[y%Q]++}}
   const start=(arr,lead)=>{const th=Math.max(...arr)*.2,L=arr.length;for(let k=0;k<L;k++)if(arr[k]>th&&!(arr[(k-1+L)%L]>th))return(k-lead+L)%L;return 0};
   const x0=start(cx,f),y0=start(cy,4*f),out=[];let known=0,unknown=0;
@@ -712,7 +731,9 @@ function gridRead({W,H,ink}){const f=Math.max(1,Math.round(W/1000)),P=7*f,Q=15*f
       return t.replace(/\u0001/g,word?(lo&&!up?'o':'O'):'0').replace(/\u0002/g,word?(lo?'l':'I'):'1')}).replace(/\s+/g,' ').trim();
     if(line)out.push(line)}
   return{lines:out,known,unknown}}
-async function scanLines(doc,tick){const all=[];let good=0;for(let i=1;i<=doc.numPages;i++){const m=await pageMask(doc,i);if(m){const r=gridRead(m);if(r.known>=100&&r.unknown<=r.known*.05){all.push(...r.lines);good++}}tick&&tick(i,doc.numPages)}
+async function scanLines(doc,tick){const all=[];let good=0,F=0;for(let i=1;i<=doc.numPages;i++){const m=await pageMask(doc,i);if(m){/* find the scale once: try sizes around the expected one and keep the one that reads best */
+      if(!F){const g=Math.max(1,Math.round(m.W/1000));let best=-1;for(const f of[...new Set([g,g-1,g+1,1,2,3,4])].filter(f=>f>=1&&m.W/(7*f)>=60)){const t=gridRead(m,f),sc=t.known-5*t.unknown;if(sc>best){best=sc;F=f}if(t.known>=300&&t.unknown<=t.known*.02)break}}
+      const r=gridRead(m,F);if(r.known>=100&&r.unknown<=r.known*.05){all.push(...r.lines);good++}}tick&&tick(i,doc.numPages)}
   if(!good||!all.some(l=>/SETTLEMENTS DATE/.test(l)))throw new Error('unreadable scan');return all}/* pages in another font (toll bills, rate confirmations) are skipped */
 
 const routeParts=r=>{const s=r.split(/ (?=[EL] )/);const legs=s.slice(1).map(x=>({t:x[0],city:x.slice(2)}));const li=legs.findIndex(l=>l.t==='L');return{pickup:li<0?s[0]:(li===0?s[0]:legs[li-1].city),delivery:legs.length?legs[legs.length-1].city:''}};
@@ -721,7 +742,7 @@ function uploadPrime(){if(!canWrite)return toast('Saving is not available here.'
 
 pf.addEventListener('change',async()=>{const files=[...pf.files];if(!files.length)return;$('#dTitle').textContent='Reading Prime statements…';$('#dBody').innerHTML='<div class="kindpick"><p class="mut">Reading '+files.length+' file'+(files.length>1?'s':'')+'…</p></div>';if(!dlg.open)dlg.showModal();
   let lib;try{lib=await pdfjsReady()}catch(e){$('#dBody').innerHTML='<div class="kindpick"><p>Couldn\'t load the PDF reader. Check your connection and try again.</p></div>';return}
-  const out=[];let fi=0;for(const f of files){fi++;const pm=$('#dBody .kindpick p');if(pm)pm.textContent=`Reading ${fi} of ${files.length}…`;try{const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let lines=await pdfLines(doc),scan=false;if(lines.join('').length<200){scan=true;try{lines=await scanLines(doc,(d,n)=>{if(pm)pm.textContent=`Reading ${fi} of ${files.length} · scanned statement, page ${d} of ${n}…`})}catch(e){out.push({file:f.name,warnings:['This is a scanned statement in a layout Hyperhaul can\'t read. Enter this week by hand.'],fixed:[],credits:[],trips:{}});continue}}const r=parsePrime(lines);r.file=f.name;r.scan=scan;out.push(r)}catch(e){out.push({file:f.name,warnings:['Could not read this PDF.'],fixed:[],credits:[],trips:{}})}}
+  const out=[];let fi=0;for(const f of files){fi++;const pm=$('#dBody .kindpick p');if(pm)pm.textContent=`Reading ${fi} of ${files.length}…`;try{const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let lines=await pdfLines(doc),scan=false;if(lines.join('').length<200){scan=true;try{lines=await scanLines(doc,(d,n)=>{if(pm)pm.textContent=`Reading ${fi} of ${files.length} · scanned statement, page ${d} of ${n}…`})}catch(e){out.push({file:f.name,warnings:['This is a scanned statement in a layout Hyperhaul can\'t read. Enter this week by hand.'],fixed:[],credits:[],trips:{}});continue}}const r=parsePrime(lines,f.name);r.file=f.name;r.scan=scan;out.push(r)}catch(e){out.push({file:f.name,warnings:['Could not read this PDF.'],fixed:[],credits:[],trips:{}})}}
   reviewPrime(out)});
 const repDup=(i,d)=>i.group==='Repairs (Prime shop)'&&i.amt>0&&S.expenses.some(e=>/Repairs|Tires/.test(e.cat||'')&&Math.abs((+e.cost||0)-i.amt)<.005&&Math.abs(new Date(e.date)-new Date(d))<=30*864e5);
 const friList=(a,b)=>{const out=[],d=new Date(a+'T12:00:00');d.setDate(d.getDate()+((5-d.getDay()+7)%7));while(true){const x=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(x>b)break;out.push(x);d.setDate(d.getDate()+7)}return out};
@@ -748,10 +769,18 @@ function reviewPrime(list){{const seen=new Map();for(const x of list)seen.set(x.
     if(bulk)return`<div class="pst ${ok?'':'bad'}"><label class="pcb">${cb}</label><details><summary><span class="pd">${ok?fmtD(r.date):esc(r.file)}</span><span class="pt">${tags}${warn.length?' <span class="neg small">⚠</span>':''}</span><span class="pa">${ok?money(fxT,2):'Could not read'}</span></summary>${warn.map(w=>`<p class="small neg" style="margin:6px 0">${esc(w)}</p>`).join('')}${body}</details></div>`;
     return`<div class="card" style="margin:0"><h3>${ok?'Settlement '+fmtD(r.date):esc(r.file)} ${tags}</h3>${warn.map(w=>`<p class="small neg" style="margin:6px 0">${esc(w)}</p>`).join('')}${body}
     ${ok?`<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700">${cb} Import this statement</label>`:''}</div>`}).join('');
+  const unk={};for(const x of list)for(const u of x.unknown||[]){const o=unk[u.key]||(unk[u.key]={...u,total:0,n:0});o.total+=u.amt;o.n++}
+  const opts=k=>[...GROUPS.map(g=>['fixed:'+g,'Fixed cost · '+GLBL(g)]),['income','Money in (Prime pay or refund)'],['ignore','Ignore (advance, transfer, savings)']].map(([v,l])=>`<option value="${esc(v)}" ${v===k?'selected':''}>${esc(l)}</option>`).join('');
+  const unkCard=Object.keys(unk).length?`<div class="card rep" style="margin:0"><h3>${Object.keys(unk).length} kind${Object.keys(unk).length===1?'':'s'} of line Hyperhaul hasn't seen before</h3><p class="small mut" style="margin:6px 0 10px">Prime may have added or renamed something. Pick what each one is; Hyperhaul remembers your choice for future statements.</p>
+    ${Object.values(unk).map(u=>`<label class="unk"><span><b>${esc(u.code)}</b> ${esc(u.desc)}<span class="small mut">${u.sec==='ded'?'Deducted':u.sec==='rev'?'Paid to you':'Reimbursed to you'} · ${money(u.total,2)} on ${u.n} line${u.n===1?'':'s'}</span></span><select data-unk="${esc(u.key)}">${opts(u.sec==='ded'?'fixed:Other fixed':'income')}</select></label>`).join('')}</div>`:'';
   const good=list.filter(r=>r.date).length;
   $('#dTitle').textContent=`Review ${list.length} Prime statement${list.length===1?'':'s'}`;
-  $('#dBody').innerHTML=`<div style="padding:16px 18px;display:grid;gap:14px">${banner}${bulk?`<div class="small mut">${good} read${list.length-good?`, <span class="neg">${list.length-good} couldn't be read</span>`:''}. Tap a week to see its lines; untick any you don't want.</div><div class="plist">${html}</div>`:html}<div class="acts"><span class="small mut">Fuel, DEF, reefer fuel and washes are skipped here — they're already in your own logs.</span><button class="save" id="impGo">Import</button></div></div>`;
+  $('#dBody').innerHTML=`<div style="padding:16px 18px;display:grid;gap:14px">${banner}${unkCard}${bulk?`<div class="small mut">${good} read${list.length-good?`, <span class="neg">${list.length-good} couldn't be read</span>`:''}. Tap a week to see its lines; untick any you don't want.</div><div class="plist">${html}</div>`:html}<div class="acts"><span class="small mut">Fuel, DEF, reefer fuel and washes are skipped here — they're already in your own logs.</span><button class="save" id="impGo">Import</button></div></div>`;
   $('#impGo').onclick=async()=>{const btn=$('#impGo');btn.disabled=true;let nW=0,nT=0,nS=0,nOld=0;const mode=$('input[name=ytdm]:checked')?.value||'skip',usedStu=new Set();
+    const map={};for(const sel of document.querySelectorAll('[data-unk]')){const v=sel.value;map[sel.dataset.unk]=v.startsWith('fixed:')?{as:'fixed',group:v.slice(6)}:{as:v}}
+    for(const x of list){const F=[],C=[];for(const i of x.fixed){const m=i.code&&map[i.code];const{code,...it}=i;if(!m||m.as==='fixed'){F.push(m?{...it,group:m.group}:it)}else if(m.as==='income')C.push({name:it.name,amt:-it.amt})}
+      for(const c of x.credits){const m=c.code&&map[c.code];const{code,...it}=c;if(!m||m.as==='income')C.push(it);else if(m.as==='fixed')F.push({name:it.name,group:m.group,amt:-it.amt})}x.fixed=F;x.credits=C}
+    if(Object.keys(map).length)try{await db.doc('meta/primeCodes').set(clean({...S.primeCodes,...map}))}catch(e){}
     try{for(const [n,r] of list.entries()){const cb=$(`[data-imp="${n}"]`);if(!cb||!cb.checked||!r.date)continue;if(isOld(r)&&mode!=='rep')continue;if(isOld(r))nOld++;
       btn.textContent=`Importing ${nW+1}…`;const ds=r.date.replace(/-/g,''),ry=r.date.slice(0,4);await noteYear(ry);
       await db.doc(`years/${ry}/fixed/prime-${ds}`).set(clean({date:r.date,note:'Prime settlement (from PDF)',source:'prime',items:r.fixed.filter(i=>!repDup(i,r.date)),fuelDiscount:r.fuelDiscount||0,credits:r.credits,weeks:1,ts:Date.now()}));nW++;
@@ -972,7 +1001,7 @@ document.querySelector('header.top .badge')?.addEventListener('click',e=>{e.prev
 async function connect(){subs.forEach(u=>u());subs=[];for(const k of['fuel','trips','expenses','fixed','students','studentpay','receipts'])S[k]=[];S.settings={};assets=await claude.use('assets');renderAll();
   db=await claude.use('db');const user=await claude.use('user');if(!db){$('#sync').textContent='Sign in to claude.ai to load your ledger.';$('#addBtn').disabled=true;return}
   try{const w=user?await user.can('data.write'):null;canWrite=w!==false}catch(e){canWrite=true}
-  let pending=12;const timer=setTimeout(()=>{$('#sync').textContent='Still loading — your data may be out of date.'},10000);
+  let pending=13;const timer=setTimeout(()=>{$('#sync').textContent='Still loading — your data may be out of date.'},10000);
   const done=snap=>{if(!snap.metadata.fromCache&&--pending<=0){clearTimeout(timer);$('#sync').textContent=''}};
   const err=e=>{clearTimeout(timer);$('#sync').textContent='Could not reach your saved data.'};
   let rq;const rer=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(renderAll)};
@@ -982,6 +1011,7 @@ async function connect(){subs.forEach(u=>u());subs=[];for(const k of['fuel','tri
   subs.push(db.doc(`years/${year}/meta/import`).onSnapshot(s=>{S.importMeta=s.exists?{...s.data()}:{};done(s)},err));
   subs.push(db.doc('meta/years').onSnapshot(s=>{S.years=s.exists&&Array.isArray(s.data().years)?[...s.data().years]:[];renderYears();done(s)},err));
   subs.push(db.doc('meta/company').onSnapshot(s=>{S.company=s.exists?{...s.data()}:{};renderCompany();done(s)},err));
+  subs.push(db.doc('meta/primeCodes').onSnapshot(s=>{S.primeCodes=s.exists?{...s.data()}:{};done(s)},err));
   subs.push(db.doc('meta/fixedTemplate').onSnapshot(s=>{S.tmpl=s.exists&&Array.isArray(s.data().items)?clean(s.data().items):[];if(!tplDraft)renderFixed();done(s)},err))}
 route();connect();
 }
