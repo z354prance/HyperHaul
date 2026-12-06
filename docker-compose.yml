@@ -1,0 +1,14 @@
+services:
+  hyperhaul:
+    build: .
+    container_name: hyperhaul
+    ports:
+      - "8080:8080"
+    environment:
+      # Set a password before exposing this beyond your own network.
+      APP_PASSWORD: "change-me"
+    volumes:
+      - ledger-data:/data
+    restart: unless-stopped
+volumes:
+  ledger-data:

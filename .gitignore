@@ -1,0 +1,10 @@
+# private business data — never commit
+seed.json
+*.seed.json
+data/
+*.db
+*.db-wal
+*.db-shm
+hyperhaul-backup-*.json
+node_modules/
+.env

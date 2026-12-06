@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141f52"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon.svg">
+<script>window.LOCAL_APP=1;window.PDFJS_BASE="/vendor/pdfjs/";</script><script src="/adapter.js"></script>
+<title>Hyperhaul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain-spoken owner-operator's ledger, numbers first.
+   IDEA: a night-run cab: navy and black panels, one hot-pink running light.
+   PICTURE: the month-by-month money chart; on the logs the table itself is the picture.
+   COLOUR and TYPE: navy/black dominant, hot pink accent, royal purple for fixed costs, crimson for fuel and losses. Overpass throughout.
+   LAYOUT: green sign header, tab strip, one working view at a time; big Add button for the phone. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f4f8,#09090e);--ink:light-dark(#12121c,#ecebf3);--mut:light-dark(#5d5b70,#9d9ab2);--pan:light-dark(#fff,#13131d);--ln:light-dark(#dedbe8,#262536);--sign:light-dark(#141f52,#121a44);--rev:light-dark(#141f52,#7186ff);--acc:#ff2d95;--fuelc:light-dark(#c8102e,#ff4d6a);--neg:light-dark(#c8102e,#ff5c77);--pos:light-dark(#141f52,#9aa9ff);--exp:light-dark(#cdc5dc,#4b4562);--fix:light-dark(#5b21b6,#a77dff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}h2{font-size:24px;font-weight:800}h3{font-size:17px;font-weight:800}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}.mut{color:var(--mut)}.small{font-size:13px}.neg{color:var(--neg)}.pos{color:var(--pos)}
+button,input,select{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.top{background:linear-gradient(90deg,#0b0b12,var(--sign) 70%);color:#fff;border-bottom:4px solid var(--acc)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding-block:18px}
+.top h1{font-size:clamp(28px,5vw,40px);font-family:Audiowide,Overpass,sans-serif;font-weight:400;letter-spacing:.02em;flex:1 1 auto}.top .badge{flex:none}.top h1 span{font-family:Overpass,system-ui,sans-serif}
+.top h1 span{display:block;font-size:14px;font-weight:600;opacity:.85;letter-spacing:0}
+.top select{background:#fff2;border:2px solid #fff8;border-radius:8px;color:#fff;padding:8px 10px;min-height:44px}
+.top select option{color:#000}
+.add{background:var(--acc);color:#16000b;border:0;border-radius:10px;font-weight:800;padding:10px 18px;min-height:44px}
+.sync{font-size:13px;opacity:.85;width:100%}
+nav.tabs{display:flex;gap:4px;margin-top:18px;border-bottom:2px solid var(--ln)}
+nav.tabs a{flex:none;padding:10px 14px 9px;color:var(--mut);text-decoration:none;font-weight:800;border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+nav.tabs a[aria-current]{color:var(--ink);border-color:var(--acc)}
+</style>
+<header class="top"><div class="wrap">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ar" viewBox="0 0 400 400"><circle cx="200" cy="200" r="194" fill="#141f52"></circle><circle cx="200" cy="200" r="194" fill="none" stroke="#ff2d95" stroke-width="8"></circle><circle cx="200" cy="200" r="148" fill="#0b0b12"></circle><g clip-path="url(#ar-clip)"><g fill="#fff"><circle cx="96" cy="118" r="2.2"></circle><circle cx="140" cy="84" r="1.5"></circle><circle cx="84" cy="172" r="1.6"></circle><circle cx="316" cy="176" r="1.8"></circle><circle cx="200" cy="68" r="2"></circle><circle cx="262" cy="90" r="1.6"></circle><circle cx="300" cy="122" r="2.2"></circle><circle cx="232" cy="104" r="1.2"></circle><circle cx="170" cy="100" r="1.1"></circle><circle cx="72" cy="226" r="1.2"></circle><circle cx="328" cy="236" r="1.3"></circle></g><path d="M200 76 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 z" fill="#ff2d95"></path><path d="M56 362 L190 312 H210 L344 362 Z" fill="#141f52"></path><path d="M200 322 V362" stroke="#ff2d95" stroke-width="4" stroke-dasharray="10 8"></path><path d="M66 354 L188 312 M334 354 L212 312" stroke="#ff2d95" stroke-width="3"></path><path d="M118 154 Q200 116 282 154 L278 164 H122 Z" fill="#2a3a8f"></path><path d="M112 292 L123 168 Q127 152 146 152 H254 Q273 152 277 168 L288 292 Z" fill="#ecebf3"></path><g fill="#ff2d95"><circle cx="172" cy="158" r="2.6"></circle><circle cx="186" cy="157" r="2.6"></circle><circle cx="200" cy="156.5" r="2.6"></circle><circle cx="214" cy="157" r="2.6"></circle><circle cx="228" cy="158" r="2.6"></circle></g><path d="M136 170 Q200 161 264 170 L270 214 Q200 206 130 214 Z" fill="#141f52"></path><path d="M150 175 L172 208 M162 174 L180 199" stroke="#3b4a8f" stroke-width="3" stroke-linecap="round"></path><path d="M112 186 H100 V214 H110" fill="none" stroke="#ecebf3" stroke-width="4"></path><rect x="94" y="180" width="10" height="34" rx="3" fill="#ecebf3"></rect><path d="M288 186 H300 V214 H290" fill="none" stroke="#ecebf3" stroke-width="4"></path><rect x="296" y="180" width="10" height="34" rx="3" fill="#ecebf3"></rect><path d="M126 222 Q200 213 274 222 L293 300 H107 Z" fill="#d9d7e4"></path><path d="M166 224 H234 L242 294 H158 Z" fill="#141f52" stroke="#c9c7d6" stroke-width="5" stroke-linejoin="round"></path><path d="M170 240 H230 M169 250 H231 M168 260 H232 M167 270 H233 M166 280 H234" stroke="#c9c7d6" stroke-width="3"></path><path d="M200 227 l3 6 6.5 1 -4.7 4.6 1.1 6.4 -5.9 -3.1 -5.9 3.1 1.1 -6.4 -4.7 -4.6 6.5 -1 z" fill="#ff2d95"></path><path d="M110 266 L152 254 L156 268 L114 278 Z" fill="#ff2d95"></path><path d="M290 266 L248 254 L244 268 L286 278 Z" fill="#ff2d95"></path><path d="M98 294 H302 L297 314 Q200 323 103 314 Z" fill="#c8102e"></path><rect x="122" y="302" width="18" height="6" rx="2" fill="#ecebf3"></rect><rect x="260" y="302" width="18" height="6" rx="2" fill="#ecebf3"></rect><rect x="116" y="316" width="30" height="18" rx="3" fill="#000"></rect><rect x="254" y="316" width="30" height="18" rx="3" fill="#000"></rect></g><circle cx="200" cy="200" r="151" fill="none" stroke="#5b21b6" stroke-width="3"></circle><text font-family="Audiowide, sans-serif" font-size="25" fill="#fff" letter-spacing="4"><textPath href="#ar-top" startOffset="50%" text-anchor="middle">SPACEBALLS</textPath></text><text font-family="Audiowide, sans-serif" font-size="18" fill="#ff2d95" letter-spacing="5"><textPath href="#ar-bot" startOffset="50%" text-anchor="middle">THE TRUCK · LLC</textPath></text><path d="M24 200 l5 -9 5 9 -5 9 z M366 200 l5 -9 5 9 -5 9 z" fill="#ff2d95"></path></symbol><clipPath id="ar-clip"><circle cx="200" cy="200" r="148"></circle></clipPath><path id="ar-top" d="M38 200 A162 162 0 0 1 362 200"></path><path id="ar-bot" d="M22 200 A178 178 0 0 0 378 200"></path></defs></svg><svg class="badge" width="64" height="64" role="img" aria-label="Spaceballs the Truck LLC badge"><use href="#ar"></use></svg>
+  <h1><span id="coLine">Self-employed OTR</span>Hyperhaul</h1>
+  <select id="year" aria-label="Year"></select>
+  <button class="add" id="addBtn">+ Add</button>
+  <div class="sync" id="sync">Connecting…</div>
+</div></header>
+<div class="wrap"><nav class="tabs scroll" id="tabs">
+  <a href="#overview">Overview</a><a href="#fuel">Fuel</a><a href="#trips">Trips</a><a href="#expenses">Expenses</a><a href="#fixed">Fixed costs</a><a href="#students">Students</a><a href="#taxes">Taxes</a><a href="#reports">Reports</a>
+</nav></div>
+
+<style>
+main{padding-block:22px 80px}section[data-v]{display:none}section[data-v].on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,42vw),1fr));gap:10px;margin:16px 0 22px}
+.kpi{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(21px,2.4vw,28px);font-weight:800;line-height:1.1;white-space:nowrap}
+.kpi.big{background:var(--sign);color:#fff;border-color:var(--sign);box-shadow:inset 0 -4px 0 var(--acc)}.kpi.big .mut{color:#fffc}
+.card{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:6px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bars .r{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.bars .t{height:14px;background:var(--ln);border-radius:4px;overflow:hidden}.bars .t i{display:block;height:100%;background:var(--acc)}.bars.fx .t i{background:var(--fix)}
+.bars .v{text-align:right;white-space:nowrap}
+</style>
+<main class="wrap">
+<section data-v="overview">
+  <h2 id="ovTitle">This year so far</h2>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="card"><h3>Money in and out, by month</h3>
+      <div class="legend"><span><i style="background:var(--rev)"></i>Revenue</span><span><i style="background:var(--fuelc)"></i>Fuel</span><span><i style="background:var(--fix)"></i>Fixed costs</span><span><i style="background:var(--exp)"></i>Expenses &amp; students</span><span>Net above each month</span></div>
+      <div class="fig" id="mChart"><svg></svg></div></div>
+    <div>
+      <div class="card"><h3>Diesel price paid, by month</h3><div class="fig" style="min-height:180px" id="pChart"><svg></svg></div></div>
+      <div class="card"><h3>Where expenses went</h3><div class="bars" id="catBars"></div></div>
+    </div>
+  </div>
+  <div class="card"><h3>Trips: best and worst after fuel and expenses</h3><div id="bestWorst"></div></div>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.chip{border:1.5px solid var(--ln);background:var(--pan);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar input,.bar select{border:1.5px solid var(--ln);background:var(--pan);border-radius:10px;padding:8px 12px;min-height:44px}
+.bar input[type=search]{flex:1 1 180px}
+.sum{font-size:14px;color:var(--mut);margin-bottom:8px}.sum b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;background:var(--pan);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600;background:light-dark(#f7f8f5,#17241d);white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap}tbody tr[data-id]{cursor:pointer}tbody tr[data-id]:hover{background:light-dark(#f4f7f1,#1a2a21)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:5px;padding:1px 7px}.tag.diesel{background:light-dark(#141f52,#2a3a8f);color:#fff}.tag.reefer{background:#5b21b6;color:#fff}.tag.def{background:#55536a;color:#fff}.tag.est{background:var(--ln);color:var(--ink);font-weight:600}
+.more{margin:12px auto;display:block}.empty{padding:28px;text-align:center;color:var(--mut)}
+</style>
+<section data-v="fuel">
+  <h2>Fuel log</h2>
+  <div class="bar"><span id="fType"></span><select id="fMonth" aria-label="Month"></select><input type="search" id="fQ" placeholder="Search location or trip #"></div>
+  <div class="sum" id="fSum"></div><div id="fTable"></div>
+</section>
+<section data-v="trips">
+  <h2>Trips</h2>
+  <div class="bar"><select id="tMonth" aria-label="Month"></select><input type="search" id="tQ" placeholder="Search city, customer or trip #"></div>
+  <div class="sum" id="tSum"></div><div id="tTable"></div>
+</section>
+<section data-v="expenses">
+  <h2>Expenses</h2>
+  <div class="bar"><select id="eCat" aria-label="Category"></select><select id="eMonth" aria-label="Month"></select><input type="search" id="eQ" placeholder="Search description or trip #"></div>
+  <div class="sum" id="eSum"></div><div id="eTable"></div>
+</section>
+
+<style>
+.tpl{min-width:520px}.tpl td{vertical-align:middle}.tpl td:nth-child(1){width:48%}.tpl td:nth-child(2){width:30%}.tpl td:nth-child(3){width:18%}.tpl input,.tpl select{width:100%;border:1.5px solid var(--ln);background:var(--bg);border-radius:8px;padding:7px 9px;min-height:40px}
+.tpl .x{background:none;border:0;color:var(--neg);font-size:22px;min-width:40px;min-height:40px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{border:1.5px solid var(--ln);background:var(--pan);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:700}.btn.pri{background:var(--acc);color:#16000b;border-color:var(--acc)}
+</style>
+<section data-v="fixed">
+  <h2 id="fxTitle">Fixed costs</h2>
+  <p class="mut small">Truck payment, insurance, permits and the other weekly deductions on your Prime settlement. Upload the settlement PDF and it fills in the week for you, or log a week from your template.</p>
+  <div class="btns" style="margin:0 0 4px"><button class="btn pri" id="fxUpload">Upload Prime statement (PDF)</button></div>
+  <div class="kpis" id="fxKpis"></div>
+  <div class="grid2">
+    <div class="card"><h3>Settlement weeks logged</h3><div id="fxTable" style="margin-top:10px"></div></div>
+    <div>
+      <div class="card"><h3>Where fixed costs went</h3><div class="bars fx" id="fxBars"></div></div>
+    </div>
+  </div>
+      <div class="card"><h3>Weekly template</h3><p class="small mut">What comes out of every settlement. "Log a week" starts from these amounts; change any line before saving.</p>
+        <div class="scroll"><table class="tpl" id="tplTable"></table></div>
+        <div class="btns"><button class="btn" id="tplAdd">Add line</button><button class="btn pri" id="tplSave">Save template</button><button class="btn" id="fxLog">Log a week</button></div><div class="small mut" id="tplMsg"></div></div>
+</section>
+
+<style>
+.studs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:16px 0}
+.stu{background:var(--pan);border:1px solid var(--ln);border-left:6px solid var(--acc);border-radius:12px;padding:14px;cursor:pointer}
+.stu h3{margin-bottom:2px}.stu dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:10px 0 0;font-size:14px}.stu dd{margin:0;text-align:right;white-space:nowrap}.stu dt{color:var(--mut)}.stu .tot{font-weight:800;border-top:1px solid var(--ln);padding-top:4px}
+</style>
+<section data-v="students">
+  <h2 id="stTitle">Students</h2>
+  <p class="mut small">Students you train: what their wages and payroll taxes cost you on settlements, what you spent on them, and the training pay Prime gave you.</p>
+  <div class="kpis" id="stKpis"></div>
+  <div class="btns"><button class="btn pri" id="stAdd">Add student</button><button class="btn" id="spAdd">Log student pay</button></div>
+  <div class="studs" id="stCards"></div>
+  <div class="card"><h3>Student pay from settlements</h3><div id="spTable" style="margin-top:10px"></div></div>
+  <div class="card"><h3>Student expenses</h3><p class="small mut">Expenses in the Students category or tagged to a student.</p><div id="stExp"></div></div>
+</section>
+
+<style>
+.tx label{display:block;font-weight:600;font-size:14px;margin-bottom:10px}.tx input{display:block;width:100%;max-width:220px;border:1.5px solid var(--ln);background:var(--pan);border-radius:10px;padding:8px 12px;min-height:44px;margin-top:4px}
+.ledger td:last-child{text-align:right;white-space:nowrap}.ledger tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<style>
+.rpbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 18px}.rpbar label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.rpbar select,.rpbar input{border:1.5px solid var(--ln);background:var(--pan);border-radius:10px;padding:8px 12px;min-height:44px;color:var(--ink)}
+#rpCustom:not([hidden]){display:contents}
+.rp{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:22px}.rp>h2{border-bottom:4px solid var(--acc);padding-bottom:8px}.rp h3{margin:22px 0 8px;color:light-dark(#141f52,#9aa9ff)}
+.rp table{border-radius:0;border-left:0;border-right:0}.rp tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+</style>
+<section data-v="reports">
+  <h2>Reports</h2>
+  <p class="mut small">Pick a report and a period. Download it as a spreadsheet (CSV) or as a page you can print or save as PDF.</p>
+  <div class="rpbar"><label>Report<select id="rpType"></select></label><label>Period<select id="rpPer"></select></label>
+    <span id="rpCustom" hidden><label>From<input type="date" id="rpFrom"></label><label>To<input type="date" id="rpTo"></label></span>
+    <button class="btn" id="rpCsv">Download CSV</button><button class="btn pri" id="rpHtml">Download printable report</button><button class="btn" id="rpPrint" hidden>Print</button></div>
+  <details class="card" id="coCard" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:800;min-height:28px">Company info <span class="small mut" style="font-weight:400">— shows in the header and on every report</span></summary>
+    <form id="coForm" class="f" style="padding:12px 0 0"><label class="w">Company name<input name="name"></label><label>USDOT number<input name="usdot" inputmode="numeric"></label><label>MC number<input name="mc" inputmode="numeric"></label><label class="w">Address<input name="address"></label><label>Phone<input name="phone" type="tel"></label><label>Email<input name="email" type="email"></label>
+    <div class="acts"><span class="small mut" id="coMsg"></span><button class="save">Save company info</button></div></form></details>
+  <div id="rpOut"></div>
+</section>
+
+<section data-v="taxes" class="tx">
+  <h2>Taxes for a self-employed driver</h2>
+  <p class="mut small">Rough planning numbers, not tax advice — check them with your tax preparer.</p>
+  <div class="grid2">
+    <div class="card"><h3>Estimated profit</h3><table class="ledger" id="txLedger"></table>
+      <p class="note">Self-employment tax is figured as 15.3% of 92.35% of profit (Social Security + Medicare). The set-aside covers that plus federal and state income tax at the rate you choose.</p></div>
+    <div class="card"><h3>Settings</h3>
+      <label>Days away from home this year<input type="number" id="sDays" inputmode="numeric" min="0"><span class="small mut" id="sDaysHint"></span></label>
+      <label>Per diem rate per day ($)<input type="number" id="sRate" inputmode="decimal" step="1"><span class="small mut">IRS transportation-industry meals rate: $80 inside the continental US.</span></label>
+      <label>Per diem deductible share (%)<input type="number" id="sPct" inputmode="decimal"><span class="small mut">80% for drivers under DOT hours-of-service rules.</span></label>
+      <label>Set aside for all taxes (% of profit)<input type="number" id="sSet" inputmode="decimal"></label>
+      <div class="small mut" id="sSaved"></div>
+    </div>
+  </div>
+  <div class="card"><h3>Quarterly estimated payments</h3><div class="scroll"><table class="ledger stack" id="txQ"></table></div>
+    <p class="note">Each quarter's amount is the set-aside on that quarter's profit. IRS due dates: Apr 15, Jun 15, Sep 15, and Jan 15 of next year.</p></div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(600px,96vw);max-height:92vh;overflow:auto;overscroll-behavior:contain;background:var(--pan);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0009}
+.dh{background:var(--sign);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:1}.dh h3{flex:1}
+.dh button{background:none;border:0;color:#fff;font-size:26px;min-width:44px;min-height:44px}
+form.f{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form.f label{font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;gap:4px}form.f .w{grid-column:1/-1}
+form.f input,form.f select{border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
+form.f .cb{flex-direction:row;align-items:center;gap:8px}form.f .cb input{width:22px;min-height:22px}
+form.f .lines{grid-column:1/-1;display:grid;gap:6px}form.f .ln{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px;align-items:center;font-size:14px}
+.seg{display:flex;gap:6px}.seg button{flex:1;border:1.5px solid var(--ln);background:var(--bg);border-radius:10px;min-height:44px;font-weight:800}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.calc{grid-column:1/-1;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
+.acts{grid-column:1/-1;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.save{background:var(--acc);color:#16000b;border:0;border-radius:10px;font-weight:800;padding:10px 22px;min-height:44px}
+.del{background:none;border:1.5px solid var(--neg);color:var(--neg);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.kindpick{padding:18px;display:grid;gap:10px}.kindpick button{text-align:left;border:1.5px solid var(--ln);background:var(--bg);border-radius:12px;padding:12px 16px;font-weight:800;font-size:18px}
+.kindpick span{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:none;gap:14px;align-items:center;z-index:9;max-width:92vw}
+.toast.on{display:flex}.toast button{background:none;border:0;color:var(--acc);font-weight:800;min-height:40px}
+</style>
+<dialog id="dlg"><div class="dh"><h3 id="dTitle">Add</h3><button id="dClose" aria-label="Close">×</button></div><div id="dBody"></div></dialog>
+<div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
+<footer class="wrap small mut" style="padding-bottom:30px">Hyperhaul · imported from the Fuel and Trips 2026 spreadsheet and Prime settlements. <button class="chip" id="csvBtn" style="margin-left:8px">Download CSV</button> <a class="chip" href="/api/backup" style="display:inline-block;text-decoration:none;color:inherit">Full backup (JSON)</a></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=(n,d=0)=>n==null||isNaN(n)?'—':(n<0?'−$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=(n,d=0)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fmtD=s=>s?`${MON[+s.slice(5,7)-1]} ${+s.slice(8,10)}`:'—';
+const CATS=['Lumper','Washout','Repairs','Tires','Students','Insurance','Permits & fees','Tolls','Parking & scales','Cash fuel','Meals','Lodging & laundry','Phone & tech','Supplies','Other'];
+const GROUPS=['Truck payment & lease','Insurance','Permits & road taxes','Prime fees & services','Health','Mileage charge','Other fixed'];
+const TYPES={diesel:'Diesel',reefer:'Reefer',def:'DEF'};
+const KIND={fuel:'fuel stop',trips:'trip',expenses:'expense',fixed:'settlement week',students:'student',studentpay:'student pay'};
+let db=null,canWrite=false,year=String(new Date().getFullYear()),subs=[];
+const S={fuel:[],trips:[],expenses:[],fixed:[],students:[],studentpay:[],settings:{},tmpl:[],importMeta:{},company:{}};
+const F={type:'all',fMonth:'',fQ:'',tMonth:'',tQ:'',eCat:'',eMonth:'',eQ:'',lim:{fuel:150,trips:150,expenses:150}};
+
+/* ---------- derived ---------- */
+const tripKey=t=>String(t||'').trim();
+const fxSum=d=>(d.items||[]).reduce((a,i)=>a+(+i.amt||0),0);
+const spCost=p=>(+p.wages||0)+(+p.taxes||0)+(+p.workComp||0)+(+p.other||0);
+const isStuExp=e=>e.cat==='Students'||!!e.student;
+const fxCred=d=>(d.credits||[]).reduce((a,c)=>a+(+c.amt||0),0),fxDisc=d=>+d.fuelDiscount||0;
+function idx(){const fuelBy={},expBy={};for(const f of S.fuel){const k=tripKey(f.trip);fuelBy[k]=(fuelBy[k]||0)+(+f.cost||0)}for(const e of S.expenses){const k=tripKey(e.trip);expBy[k]=(expBy[k]||0)+(+e.cost||0)}return{fuelBy,expBy}}
+function tripCalc(t,I){const fuel=t.fuelCost!=null&&t.fuelCost!==''?+t.fuelCost:(I.fuelBy[tripKey(t.trip)]||0),exp=I.expBy[tripKey(t.trip)]||0,rev=+t.revenue||0;return{fuel,exp,net:rev-fuel-exp,rpm:t.actual?rev/t.actual:null}}
+const mpgOf=f=>f.miles&&f.gal&&!f.partial?f.miles/f.gal:null;
+function estDays(){const ds=[...new Set([...S.fuel,...S.expenses].map(r=>r.date).filter(Boolean))].sort();let n=0;for(let i=0;i<ds.length;i++){n++;if(i){const gap=(new Date(ds[i])-new Date(ds[i-1]))/864e5;if(gap>1&&gap<=3)n+=gap-1}}return n}
+function totals(){const freight=S.trips.reduce((a,t)=>a+(+t.revenue||0),0),train=S.studentpay.reduce((a,p)=>a+(+p.trainingPay||0),0),cred=S.fixed.reduce((a,d)=>a+fxCred(d),0),rev=freight+train+cred,fuelLog=S.fuel.reduce((a,f)=>a+(+f.cost||0),0),disc=S.fixed.reduce((a,d)=>a+fxDisc(d),0),fuel=fuelLog-disc,exp=S.expenses.reduce((a,e)=>a+(+e.cost||0),0),fixed=S.fixed.reduce((a,d)=>a+fxSum(d),0),stud=S.studentpay.reduce((a,p)=>a+spCost(p),0),miles=S.trips.reduce((a,t)=>a+(+t.actual||0),0);
+  const d=S.fuel.filter(f=>f.type==='diesel'),dm=d.filter(mpgOf);const mpg=dm.reduce((a,f)=>a+f.miles,0)/(dm.reduce((a,f)=>a+f.gal,0)||1);
+  const dg=d.reduce((a,f)=>a+(+f.gal||0),0),ppg=d.reduce((a,f)=>a+(+f.cost||0),0)/(dg||1);return{freight,train,cred,fuelLog,disc,rev,fuel,exp,fixed,stud,net:rev-fuel-exp-fixed-stud,miles,mpg,ppg,dg}}
+
+/* ---------- overview ---------- */
+function renderOverview(){const T=totals();$('#ovTitle').textContent=`${year} so far: ${money(T.net)} after all costs`;
+  const k=[['Net after all costs',money(T.net),'big'],['Revenue',money(T.rev)],['Fuel, after Prime discounts',money(T.fuel)],['Fixed costs',money(T.fixed)],['Expenses',money(T.exp)],['Student wages & taxes',money(T.stud)],['Revenue per mile',T.miles?money(T.freight/T.miles,2):'—'],['All-in cost per mile',T.miles?money((T.fuel+T.exp+T.fixed+T.stud)/T.miles,2):'—'],['Diesel MPG',T.mpg?num(T.mpg,1):'—'],['Avg diesel $/gal',T.dg?money(T.ppg,2):'—']];
+  $('#kpis').innerHTML=k.map(([l,v,c])=>`<div class="kpi ${c||''}"><span class="mut small">${l}</span><b>${v}</b></div>`).join('');
+  drawMonthly();drawPrice();
+  const cat={};for(const e of S.expenses)cat[e.cat||'Other']=(cat[e.cat||'Other']||0)+(+e.cost||0);const cs=Object.entries(cat).sort((a,b)=>b[1]-a[1]),mx=cs[0]?.[1]||1;
+  $('#catBars').innerHTML=cs.length?cs.map(([c,v])=>`<div class="r"><span>${esc(c)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="v">${money(v)}</span></div>`).join(''):'<div class="empty">No expenses yet</div>';
+  const I=idx(),tr=S.trips.map(t=>({t,c:tripCalc(t,I)})).sort((a,b)=>b.c.net-a.c.net);
+  const row=({t,c})=>`<tr data-k="trips" data-id="${esc(t.id)}"><td>${esc(t.trip)}</td><td>${esc(t.pickup)} → ${esc(t.delivery)}</td><td>${esc(t.customer)}</td><td class="n">${money(t.revenue)}</td><td class="n ${c.net<0?'neg':''}">${money(c.net)}</td></tr>`;
+  $('#bestWorst').innerHTML=tr.length?`<div class="scroll"><table class="stack"><thead><tr><th>Trip #</th><th>Route</th><th>Customer</th><th class="n">Revenue</th><th class="n">Net</th></tr></thead><tbody>${tr.slice(0,4).map(row).join('')}<tr><td colspan="5" class="mut small">…lowest:</td></tr>${tr.slice(-4).map(row).join('')}</tbody></table></div><p class="small mut">Trip net covers that trip's fuel and expenses; fixed costs and students are counted for the year, not per trip.</p>`:'<div class="empty">No trips yet</div>'}
+function monthly(){const m=Array.from({length:12},()=>({rev:0,fuel:0,exp:0,fixed:0,stud:0}));const mi=d=>d?+d.slice(5,7)-1:-1;
+  for(const t of S.trips){const i=mi(t.date);if(i>=0)m[i].rev+=+t.revenue||0}for(const f of S.fuel){const i=mi(f.date);if(i>=0)m[i].fuel+=+f.cost||0}for(const e of S.expenses){const i=mi(e.date);if(i>=0)m[i].exp+=+e.cost||0}
+  for(const d of S.fixed){const i=mi(d.date);if(i>=0){m[i].fixed+=fxSum(d);m[i].fuel-=fxDisc(d);m[i].rev+=fxCred(d)}}for(const p of S.studentpay){const i=mi(p.date);if(i>=0){m[i].stud+=spCost(p);m[i].rev+=+p.trainingPay||0}}
+  for(const x of m)x.net=x.rev-x.fuel-x.exp-x.fixed-x.stud;return m}
+function drawMonthly(){const s=$('#mChart svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m=monthly();let last=11;while(last>0&&!m[last].rev&&!m[last].fuel&&!m[last].exp&&!m[last].fixed)last--;const ms=m.slice(0,last+1);
+  const cost=x=>x.fuel+x.fixed+x.exp+x.stud,mx=Math.max(1,...ms.map(x=>Math.max(x.rev,cost(x))));const L=W<520?34:48,B=24,Tp=22,cw=(W-L-6)/ms.length,bw=Math.min(22,cw*.34),y=v=>Tp+(H-Tp-B)*(1-v/mx);
+  let g='';const step=mx>20000?10000:mx>8000?5000:2000;for(let v=0;v<=mx;v+=step)g+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v?'$'+v/1000+'k':'0'}</text>`;
+  ms.forEach((x,i)=>{const cx=L+cw*i+cw/2,a=x.fuel,b=a+x.fixed,c=b+x.exp+x.stud;g+=`<rect x="${cx-bw-1}" y="${y(x.rev)}" width="${bw}" height="${y(0)-y(x.rev)}" fill="var(--rev)" rx="2"/><rect x="${cx+1}" y="${y(c)}" width="${bw}" height="${y(b)-y(c)}" fill="var(--exp)"/><rect x="${cx+1}" y="${y(b)}" width="${bw}" height="${y(a)-y(b)}" fill="var(--fix)"/><rect x="${cx+1}" y="${y(a)}" width="${bw}" height="${y(0)-y(a)}" fill="var(--fuelc)"/>`;
+    g+=`<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${W<520?MON[i][0]:MON[i]}</text>`;if(W>=420)g+=`<text x="${cx}" y="${Math.min(y(x.rev),y(c))-6}" text-anchor="middle" font-size="11" font-weight="800" fill="${x.net<0?'var(--neg)':'var(--ink)'}">${Math.round(x.net/100)/10}k</text>`});s.innerHTML=g}
+function drawPrice(){const s=$('#pChart svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const a=Array.from({length:12},()=>[0,0]);for(const f of S.fuel)if(f.type==='diesel'&&f.date&&f.gal){const i=+f.date.slice(5,7)-1;a[i][0]+=+f.cost;a[i][1]+=+f.gal}
+  const p=a.map((x,i)=>x[1]?{i,v:x[0]/x[1]}:null).filter(Boolean);if(!p.length){s.innerHTML='';return}const lo=Math.floor(Math.min(...p.map(x=>x.v))*2)/2-.25,hi=Math.ceil(Math.max(...p.map(x=>x.v))*2)/2,L=40,B=20,Tp=14,x=i=>L+(W-L-14)*i/11,y=v=>Tp+(H-Tp-B)*(1-(v-lo)/(hi-lo));
+  let g='';for(let v=Math.ceil(lo);v<=hi;v+=1)g+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">$${v}</text>`;
+  g+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" points="${p.map(q=>x(q.i)+','+y(q.v)).join(' ')}"/>`+p.map(q=>`<circle cx="${x(q.i)}" cy="${y(q.v)}" r="3.5" fill="var(--acc)"/>`).join('');
+  [0,3,6,9,11].forEach(i=>g+=`<text x="${x(i)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--mut)">${MON[i]}</text>`);const lp=p[p.length-1];g+=`<text x="${Math.min(x(lp.i),W-40)}" y="${y(lp.v)-9}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">$${lp.v.toFixed(2)}</text>`;s.innerHTML=g}
+
+/* ---------- lists ---------- */
+const inMonth=(d,m)=>!m||(d||'').slice(5,7)===m,has=(q,...v)=>!q||v.join(' ').toLowerCase().includes(q.toLowerCase());
+const byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||(+b.odo||0)-(+a.odo||0)||(+b.ts||0)-(+a.ts||0)||String(b.id).localeCompare(String(a.id));
+const moreBtn=(k,n)=>n>F.lim[k]?`<button class="chip more" data-more="${k}">Show ${Math.min(150,n-F.lim[k])} more of ${n-F.lim[k]}</button>`:'';
+const stuName=id=>S.students.find(s=>s.id===id)?.name||'';
+function renderFuel(){const r=S.fuel.filter(f=>(F.type==='all'||f.type===F.type)&&inMonth(f.date,F.fMonth)&&has(F.fQ,f.loc,f.trip)).sort(byDate);
+  const g=r.reduce((a,f)=>a+(+f.gal||0),0),c=r.reduce((a,f)=>a+(+f.cost||0),0);$('#fSum').innerHTML=`<b>${r.length}</b> fill-ups · <b>${num(g,1)}</b> gal · <b>${money(c,2)}</b>`;
+  $('#fTable').innerHTML=r.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Location</th><th class="n">Gallons</th><th class="n">$/gal</th><th class="n">Cost</th><th class="n">Miles</th><th class="n">MPG</th><th>Trip #</th></tr></thead><tbody>${r.slice(0,F.lim.fuel).map(f=>{const m=mpgOf(f);return`<tr data-k="fuel" data-id="${esc(f.id)}"><td>${fmtD(f.date)}</td><td><span class="tag ${esc(f.type)}">${TYPES[f.type]||esc(f.type)}</span></td><td>${esc(f.loc)}</td><td class="n">${num(f.gal,1)}</td><td class="n">${money(f.ppg,2)}</td><td class="n">${money(f.cost,2)}</td><td class="n">${f.miles?num(f.miles):''}</td><td class="n">${m?num(m,1):''}</td><td>${esc(f.trip)}</td></tr>`}).join('')}</tbody></table></div>${moreBtn('fuel',r.length)}`:'<div class="empty">No fuel entries match.</div>'}
+function renderTrips(){const I=idx(),r=S.trips.filter(t=>inMonth(t.date,F.tMonth)&&has(F.tQ,t.pickup,t.delivery,t.customer,t.trip)).sort(byDate);let rv=0,nt=0,mi=0;const rows=r.map(t=>{const c=tripCalc(t,I);rv+=+t.revenue||0;nt+=c.net;mi+=+t.actual||0;return{t,c}});
+  $('#tSum').innerHTML=`<b>${r.length}</b> trips · <b>${num(mi)}</b> mi · revenue <b>${money(rv)}</b> · net after trip costs <b>${money(nt)}</b>`;
+  $('#tTable').innerHTML=r.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Trip #</th><th>Route</th><th>Customer</th><th class="n">Miles</th><th class="n">Revenue</th><th class="n">$/mi</th><th class="n">Fuel</th><th class="n">Expenses</th><th class="n">Net</th></tr></thead><tbody>${rows.slice(0,F.lim.trips).map(({t,c})=>`<tr data-k="trips" data-id="${esc(t.id)}"><td>${fmtD(t.date)}</td><td>${esc(t.trip)}</td><td>${esc(t.pickup)} → ${esc(t.delivery)}</td><td>${esc(t.customer)}</td><td class="n">${num(t.actual)}</td><td class="n">${money(t.revenue,2)}</td><td class="n">${c.rpm?money(c.rpm,2):''}</td><td class="n">${money(c.fuel,2)}</td><td class="n">${money(c.exp,2)}</td><td class="n ${c.net<0?'neg':''}"><b>${money(c.net,2)}</b></td></tr>`).join('')}</tbody></table></div>${moreBtn('trips',r.length)}`:'<div class="empty">No trips match.</div>'}
+const expRows=r=>`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">Cost</th><th>Trip #</th></tr></thead><tbody>${r.map(e=>`<tr data-k="expenses" data-id="${esc(e.id)}"><td>${fmtD(e.date)}</td><td>${esc(e.desc)}${e.student?` <span class="tag est">${esc(stuName(e.student))}</span>`:''}</td><td>${esc(e.cat)}</td><td class="n">${money(e.cost,2)}</td><td>${esc(e.trip)}</td></tr>`).join('')}</tbody></table></div>`;
+function renderExp(){const r=S.expenses.filter(e=>(!F.eCat||e.cat===F.eCat)&&inMonth(e.date,F.eMonth)&&has(F.eQ,e.desc,e.trip)).sort(byDate);$('#eSum').innerHTML=`<b>${r.length}</b> expenses · <b>${money(r.reduce((a,e)=>a+(+e.cost||0),0),2)}</b>`;
+  $('#eTable').innerHTML=r.length?expRows(r.slice(0,F.lim.expenses))+moreBtn('expenses',r.length):'<div class="empty">No expenses match.</div>'}
+
+/* ---------- fixed ---------- */
+function renderFixed(){const T=totals(),wk=S.fixed.reduce((a,d)=>a+(d.weeks||1),0);$('#fxTitle').textContent=`Fixed costs: ${money(T.fixed)} so far in ${year}`;
+  $('#fxKpis').innerHTML=[['Fixed costs this year',money(T.fixed),'big'],['Average per settlement week',wk?money(T.fixed/wk):'—'],['Per mile',T.miles?money(T.fixed/T.miles,3):'—'],['Share of revenue',T.rev?num(T.fixed/T.rev*100,1)+'%':'—'],['Prime fuel discounts',money(T.disc)],['Other Prime pay',money(T.cred)]].map(([l,v,c])=>`<div class="kpi ${c||''}"><span class="mut small">${l}</span><b>${v}</b></div>`).join('');
+  const gp={};for(const d of S.fixed)for(const i of d.items||[]){const g=i.group||'Other fixed';gp[g]=(gp[g]||0)+(+i.amt||0)}const gs=Object.entries(gp).sort((a,b)=>b[1]-a[1]),mx=gs[0]?.[1]||1;
+  $('#fxBars').innerHTML=gs.length?gs.map(([c,v])=>`<div class="r"><span>${esc(c)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="v">${money(v)}</span></div>`).join(''):'<div class="empty">Nothing logged yet</div>';
+  const r=[...S.fixed].sort(byDate);$('#fxTable').innerHTML=r.length?`<div class="scroll"><table class="stack"><thead><tr><th>Settlement</th><th>What</th><th class="n">Total</th></tr></thead><tbody>${r.map(d=>`<tr data-k="fixed" data-id="${esc(d.id)}"><td>${fmtD(d.date)}</td><td>${esc(d.note||(d.items||[]).length+' lines')}${d.est?' <span class="tag est">spread from YTD</span>':''}${d.source==='prime'?' <span class="tag est">from PDF</span>':''}${fxDisc(d)||fxCred(d)?`<div class="small mut">fuel discounts ${money(fxDisc(d),2)} · other Prime pay ${money(fxCred(d),2)}</div>`:''}</td><td class="n"><b>${money(fxSum(d),2)}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No settlement weeks logged yet.</div>';
+  if(!document.activeElement?.closest('#tplTable'))drawTpl()}
+let tplDraft=null;
+function drawTpl(){const t=tplDraft||S.tmpl;$('#tplTable').innerHTML=`<thead><tr><th>Line</th><th>Group</th><th class="n">Weekly $</th><th></th></tr></thead><tbody>${t.map((i,n)=>`<tr><td><input data-t="${n}" data-f="name" value="${esc(i.name)}" aria-label="Line name"></td><td><select data-t="${n}" data-f="group" aria-label="Group">${GROUPS.map(g=>`<option ${g===i.group?'selected':''}>${esc(g)}</option>`).join('')}</select></td><td><input data-t="${n}" data-f="amt" type="number" step="any" inputmode="decimal" value="${esc(i.amt??'')}" aria-label="Weekly amount"></td><td><button class="x" data-tx="${n}" aria-label="Remove line">×</button></td></tr>`).join('')}<tr><td colspan="2"><b>Weekly total</b></td><td class="n"><b>${money(t.reduce((a,i)=>a+(+i.amt||0),0),2)}</b></td><td></td></tr></tbody>`}
+$('#tplTable').addEventListener('input',e=>{const el=e.target.closest('[data-t]');if(!el)return;tplDraft=tplDraft||clean(S.tmpl);const i=tplDraft[+el.dataset.t];i[el.dataset.f]=el.dataset.f==='amt'?(el.value===''?null:+el.value):el.value;$('#tplMsg').textContent='Unsaved changes.'});
+$('#tplTable').addEventListener('change',()=>{if(tplDraft)drawTpl()});
+$('#tplTable').addEventListener('click',e=>{const b=e.target.closest('[data-tx]');if(!b)return;tplDraft=tplDraft||clean(S.tmpl);tplDraft.splice(+b.dataset.tx,1);drawTpl();$('#tplMsg').textContent='Unsaved changes.'});
+$('#tplAdd').onclick=()=>{tplDraft=tplDraft||clean(S.tmpl);tplDraft.push({name:'',group:'Other fixed',amt:null});drawTpl()};
+$('#tplSave').onclick=async()=>{if(!tplDraft)return;try{await db.doc('meta/fixedTemplate').set({items:tplDraft.filter(i=>i.name)});tplDraft=null;$('#tplMsg').textContent='Template saved.'}catch(e){$('#tplMsg').textContent='Could not save the template.'}};
+$('#fxLog').onclick=()=>openForm('fixed',null);
+
+/* ---------- students ---------- */
+function renderStudents(){const T=totals(),se=S.expenses.filter(isStuExp),seT=se.reduce((a,e)=>a+(+e.cost||0),0);$('#stTitle').textContent=`Students: ${money(T.stud+seT-T.train)} net cost in ${year}`;
+  $('#stKpis').innerHTML=[['Net cost of training',money(T.stud+seT-T.train),'big'],['Wages, taxes & comp',money(T.stud)],['Student expenses',money(seT)],['Training pay received',money(T.train)],['Students',S.students.length]].map(([l,v,c])=>`<div class="kpi ${c||''}"><span class="mut small">${l}</span><b>${v}</b></div>`).join('');
+  const st=[...S.students].sort((a,b)=>(b.start||'').localeCompare(a.start||''));
+  $('#stCards').innerHTML=st.length?st.map(s=>{const p=S.studentpay.filter(x=>x.student===s.id),w=p.reduce((a,x)=>a+(+x.wages||0),0),tx=p.reduce((a,x)=>a+(+x.taxes||0)+(+x.workComp||0)+(+x.other||0),0),tp=p.reduce((a,x)=>a+(+x.trainingPay||0),0),ex=S.expenses.filter(e=>e.student===s.id).reduce((a,e)=>a+(+e.cost||0),0);
+    return`<div class="stu" data-k="students" data-id="${esc(s.id)}" role="button" tabindex="0"><h3>${esc(s.name)}</h3><div class="small mut">${s.start?fmtD(s.start):'Start ?'} – ${s.end?fmtD(s.end):'now'}${s.notes?' · '+esc(s.notes):''}</div><dl><dt>Wages</dt><dd>${money(w,2)}</dd><dt>Payroll taxes, comp & fees</dt><dd>${money(tx,2)}</dd><dt>Tagged expenses</dt><dd>${money(ex,2)}</dd><dt>Training pay</dt><dd>${tp?'−'+money(tp,2):'$0.00'}</dd><dt class="tot">Net cost</dt><dd class="tot">${money(w+tx+ex-tp,2)}</dd></dl></div>`}).join(''):'<div class="empty">No students yet. Add one to start tracking.</div>';
+  const r=[...S.studentpay].sort(byDate);$('#spTable').innerHTML=r.length?`<div class="scroll"><table class="stack"><thead><tr><th>Week ending</th><th>Student</th><th class="n">Wages</th><th class="n">Taxes</th><th class="n">Work comp</th><th class="n">Other</th><th class="n">Training pay</th><th class="n">Net cost</th></tr></thead><tbody>${r.map(p=>`<tr data-k="studentpay" data-id="${esc(p.id)}"><td>${fmtD(p.date)}</td><td>${esc(stuName(p.student))}${p.note?`<div class="small mut">${esc(p.note)}</div>`:''}</td><td class="n">${money(p.wages,2)}</td><td class="n">${money(p.taxes,2)}</td><td class="n">${money(p.workComp,2)}</td><td class="n">${money(p.other,2)}</td><td class="n">${money(p.trainingPay||0,2)}</td><td class="n"><b>${money(spCost(p)-(+p.trainingPay||0),2)}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No student pay logged yet.</div>';
+  $('#stExp').innerHTML=se.length?expRows([...se].sort(byDate)):'<div class="empty">No student expenses yet.</div>'}
+$('#stAdd').onclick=()=>openForm('students',null);$('#spAdd').onclick=()=>openForm('studentpay',null);
+$('#stCards').addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('[data-id]');if(c)c.click()}});
+
+/* ---------- taxes ---------- */
+const setv=()=>({rate:80,pct:80,set:25,...S.settings});
+function renderTaxes(){const T=totals(),s=setv(),est=estDays(),days=s.days!=null&&s.days!==''?+s.days:est,pd=days*s.rate*s.pct/100,profit=T.net-pd,se=Math.max(0,profit*.9235*.153),aside=Math.max(0,profit*s.set/100);
+  $('#sDaysHint').textContent=`Estimated from your log: ${est} days. Use your logbook count if you have it.`;
+  for(const[i,k]of[['#sDays','days'],['#sRate','rate'],['#sPct','pct'],['#sSet','set']]){const el=$(i);if(document.activeElement!==el)el.value=k==='days'?(s.days??''):s[k];if(k==='days')el.placeholder=est}
+  $('#txLedger').innerHTML=[['Freight revenue',T.freight],['+ Training pay',T.train],['+ Other Prime pay',T.cred],['− Fuel, after Prime discounts',-T.fuel],['− Expenses',-T.exp],['− Fixed costs',-T.fixed],['− Student wages & taxes',-T.stud],[`− Per diem (${days} days × $${s.rate} × ${s.pct}%)`,-pd],['Estimated profit',profit,'tot'],['Self-employment tax (est.)',se],[`Set aside at ${s.set}%`,aside,'tot']].map(([l,v,c])=>`<tr class="${c||''}"><td>${esc(l)}</td><td>${money(v)}</td></tr>`).join('');
+  const m=monthly(),qm=[[0,1,2],[3,4],[5,6,7],[8,9,10,11]],due=[`Apr 15, ${year}`,`Jun 15, ${year}`,`Sep 15, ${year}`,`Jan 15, ${+year+1}`],per=['Jan–Mar','Apr–May','Jun–Aug','Sep–Dec'];
+  const q=qm.map(ms=>{const p=ms.reduce((a,j)=>a+m[j].net,0)-pd*ms.length/12;return{p,a:Math.max(0,p*s.set/100)}});
+  $('#txQ').innerHTML=`<thead><tr><th>Quarter</th><th>Income months</th><th>Due</th><th class="n">Profit after per diem</th><th class="n">Set aside</th></tr></thead><tbody>${q.map((x,i)=>`<tr><td>Q${i+1}</td><td>${per[i]}</td><td>${due[i]}</td><td class="n">${money(x.p)}</td><td class="n"><b>${money(x.a)}</b></td></tr>`).join('')}</tbody>`}
+let sTimer;for(const[i,k]of[['#sDays','days'],['#sRate','rate'],['#sPct','pct'],['#sSet','set']])$(i).addEventListener('input',e=>{const v=e.target.value;S.settings={...S.settings,[k]:v===''?(k==='days'?null:undefined):+v};if(S.settings[k]===undefined)delete S.settings[k];renderTaxes();clearTimeout(sTimer);sTimer=setTimeout(async()=>{if(!db||!canWrite)return;try{await db.doc(`years/${year}/meta/settings`).set(clean(S.settings));$('#sSaved').textContent='Saved.'}catch(e){$('#sSaved').textContent='Could not save settings.'}},700)});
+
+/* ---------- render / routing ---------- */
+function renderAll(){renderOverview();renderFuel();renderTrips();renderExp();renderFixed();renderStudents();renderTaxes();renderReports()}
+const views=['overview','fuel','trips','expenses','fixed','students','taxes','reports'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'overview';for(const s of document.querySelectorAll('section[data-v]'))s.classList.toggle('on',s.dataset.v===v);for(const a of document.querySelectorAll('#tabs a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v);if(v==='overview'){drawMonthly();drawPrice()}}
+addEventListener('hashchange',route);
+const ro=new ResizeObserver(()=>{drawMonthly();drawPrice()});ro.observe($('#mChart'));ro.observe($('#pChart'));
+const mOpts='<option value="">All months</option>'+MON.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
+for(const id of['fMonth','tMonth','eMonth'])$('#'+id).innerHTML=mOpts;
+$('#eCat').innerHTML='<option value="">All categories</option>'+CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+$('#fType').innerHTML=['all','diesel','reefer','def'].map(t=>`<button class="chip" data-t="${t}" aria-pressed="${t==='all'}">${t==='all'?'All':TYPES[t]}</button> `).join('');
+$('#fType').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;F.type=b.dataset.t;for(const x of $('#fType').children)x.setAttribute('aria-pressed',x===b);renderFuel()});
+for(const id of['fMonth','fQ','tMonth','tQ','eCat','eMonth','eQ'])$('#'+id).addEventListener('input',e=>{F[id]=e.target.value;id[0]==='f'?renderFuel():id[0]==='t'?renderTrips():renderExp()});
+document.addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){F.lim[m.dataset.more]+=150;renderAll();return}const tr=e.target.closest('[data-k][data-id]');if(tr&&!e.target.closest('dialog')){const rec=S[tr.dataset.k].find(r=>r.id===tr.dataset.id);if(rec)openForm(tr.dataset.k,rec)}});
+const yr=new Date().getFullYear();$('#year').innerHTML=[yr+1,yr,yr-1].map(y=>`<option ${String(y)===year?'selected':''}>${y}</option>`).join('');
+$('#year').addEventListener('change',e=>{year=e.target.value;connect()});
+
+/* ---------- forms ---------- */
+const dlg=$('#dlg');$('#dClose').onclick=()=>dlg.close();
+const clean=o=>JSON.parse(JSON.stringify(o));
+const lastTrip=()=>[...S.fuel,...S.trips,...S.expenses].filter(r=>r.trip).sort(byDate)[0]?.trip||'';
+$('#addBtn').onclick=()=>{if(!canWrite)return toast('Saving is not available here.');$('#dTitle').textContent='Add an entry';$('#dBody').innerHTML=`<div class="kindpick"><button data-new="fuel">Fuel stop<span>Diesel, reefer or DEF</span></button><button data-new="trips">Trip / load<span>Route, miles and pay</span></button><button data-new="expenses">Expense<span>Lumper, washout, repairs, anything else</span></button><button data-upload="1">Upload Prime statement (PDF)<span>Fills in fixed costs, student pay and fuel discounts</span></button><button data-new="fixed">Settlement week<span>Truck payment, insurance and weekly deductions</span></button><button data-new="studentpay">Student pay<span>Wages and payroll taxes from a settlement</span></button><button data-new="students">Student<span>Someone new you're training</span></button></div>`;dlg.showModal()};
+$('#dBody').addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b)openForm(b.dataset.new,null);if(e.target.closest('[data-upload]'))uploadPrime()});
+const fld=(n,l,v,t='text',x='')=>`<label class="${x.includes('w')?'w':''}">${l}<input name="${n}" type="${t}" value="${esc(v??'')}" ${t==='number'?'step="any" inputmode="decimal"':''} ${x.includes('r')?'required':''}></label>`;
+const stuSel=(v,req)=>`<label>Student<select name="student" ${req?'required':''}>${req?'':'<option value="">— none —</option>'}${[...S.students].sort((a,b)=>(b.start||'').localeCompare(a.start||'')).map(s=>`<option value="${esc(s.id)}" ${s.id===v?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`;
+function openForm(kind,rec){if(!canWrite&&!rec)return toast('Saving is not available here.');if(kind==='studentpay'&&!S.students.length&&!rec){toast('Add a student first.');return openForm('students',null)}
+  const r=rec||{date:today(),trip:lastTrip(),type:'diesel',student:[...S.students].sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0]?.id,start:today()},isNew=!rec;$('#dTitle').textContent=(isNew?'Add ':'Edit ')+KIND[kind];let h='';
+  if(kind==='fuel')h=`<div class="w seg" id="seg">${Object.entries(TYPES).map(([k,v])=>`<button type="button" data-ty="${k}" aria-pressed="${r.type===k}">${v}</button>`).join('')}</div>${fld('date','Date',r.date,'date','r')}${fld('trip','Trip #',r.trip)}${fld('loc','Location',r.loc,'text','w')}${fld('gal','Gallons',r.gal,'number','r')}${fld('cost','Total cost ($)',r.cost,'number','r')}${fld('ppg','Price per gallon',r.ppg,'number')}${fld('odo','Odometer',r.odo,'number')}${fld('miles','Miles since last fill',r.miles,'number')}<label class="cb"><input type="checkbox" name="partial" ${r.partial?'checked':''}>Partial fill (skip MPG)</label><div class="calc" id="calc"></div>`;
+  if(kind==='trips')h=`${fld('trip','Trip #',r.trip,'text','r')}${fld('date','Start date',r.date,'date','r')}${fld('pickup','Pickup',r.pickup)}${fld('delivery','Delivery',r.delivery)}${fld('customer','Customer',r.customer)}${fld('trailer','Trailer',r.trailer)}${fld('dispatch','Dispatch miles',r.dispatch,'number')}${fld('actual','Actual miles',r.actual,'number')}${fld('deadhead','Deadhead miles',r.deadhead,'number')}${fld('lineHaul','Line haul ($)',r.lineHaul,'number')}${fld('fsc','Fuel surcharge ($)',r.fsc,'number')}${fld('revenue','Total revenue ($)',r.revenue,'number')}${fld('fuelCost','Fuel cost override ($)',r.fuelCost,'number','w')}<div class="calc" id="calc"></div>`;
+  if(kind==='expenses')h=`${fld('date','Date',r.date,'date','r')}${fld('cost','Cost ($)',r.cost,'number','r')}${fld('desc','Description',r.desc,'text','wr')}<label>Category<select name="cat">${CATS.map(c=>`<option ${c===(r.cat||'Other')?'selected':''}>${esc(c)}</option>`).join('')}</select></label>${fld('trip','Trip #',r.trip)}${S.students.length?stuSel(rec?r.student:'',false):''}`;
+  if(kind==='fixed'){const items=rec?clean(r.items||[]):S.tmpl.map(i=>({...i}));h=`${fld('date','Settlement date',r.date,'date','r')}${fld('note','Note',r.note)}<div class="lines" id="lines">${items.map((i,n)=>`<div class="ln"><span>${esc(i.name)}<span class="small mut"> · ${esc(i.group||'')}</span></span><input type="number" step="any" inputmode="decimal" data-li="${n}" value="${esc(i.amt??'')}" aria-label="${esc(i.name)}"></div>`).join('')||'<div class="small mut">No lines yet — set up your weekly template on the Fixed costs tab, or add a line below.</div>'}</div>${fld('xname','Add a one-off line (name)','')}${fld('xamt','Amount ($)','','number')}<div class="calc" id="calc"></div>`;r._items=items}
+  if(kind==='students')h=`${fld('name','Name',r.name,'text','wr')}${fld('start','Start date',r.start,'date')}${fld('end','End date (blank if still training)',r.end,'date')}${fld('notes','Notes',r.notes,'text','w')}`;
+  if(kind==='studentpay')h=`${fld('date','Week ending (settlement date)',r.date,'date','r')}${stuSel(r.student,true)}${fld('wages','Wages paid ($)',r.wages,'number')}${fld('taxes','FICA / FUTA / SUTA ($)',r.taxes,'number')}${fld('workComp','Work comp ($)',r.workComp,'number')}${fld('other','Other (payroll fee, wellness) ($)',r.other,'number')}${fld('trainingPay','Training pay you received ($)',r.trainingPay,'number')}${fld('note','Note',r.note)}<div class="calc" id="calc"></div>`;
+  h+=`<div class="acts">${isNew?'<span></span>':'<button type="button" class="del" id="delBtn">Delete</button>'}<button class="save">${isNew?'Save':'Save changes'}</button></div>`;
+  $('#dBody').innerHTML=`<form class="f" id="frm">${h}</form>`;if(!dlg.open)dlg.showModal();const fm=$('#frm');let type=r.type||'diesel',milesTouched=!isNew&&r.miles!=null;
+  const v=n=>fm.elements[n]?.value,nv=n=>{const x=v(n);return x===''||x==null?null:+x};
+  function calc(){if(kind==='fuel'){const c=nv('cost'),g=nv('gal'),o=nv('odo');if(o&&!milesTouched&&type!=='reefer'){const p=S.fuel.filter(f=>f.type===type&&f.odo&&+f.odo<o&&f.id!==r.id).sort((a,b)=>b.odo-a.odo)[0];fm.elements.miles.value=p?o-p.odo:''}
+      const m=nv('miles'),ppg=nv('ppg')??(c&&g?c/g:null);$('#calc').innerHTML=`Price/gal <b>${money(ppg,3)}</b>${type!=='reefer'&&m&&g&&!fm.elements.partial.checked?` · MPG <b>${num(m/g,1)}</b>`:''}`}
+    if(kind==='trips'){const lh=nv('lineHaul'),fs=nv('fsc');if(fm.elements.revenue.dataset.auto!=='0'&&(lh||fs))fm.elements.revenue.value=((lh||0)+(fs||0)).toFixed(2);const I=idx(),t={trip:v('trip'),revenue:nv('revenue'),actual:nv('actual'),fuelCost:nv('fuelCost')},c=tripCalc(t,I);$('#calc').innerHTML=`Fuel from log <b>${money(I.fuelBy[tripKey(t.trip)]||0,2)}</b> · Expenses <b>${money(c.exp,2)}</b> · Net <b>${money(c.net,2)}</b>${c.rpm?` · <b>${money(c.rpm,2)}</b>/mi`:''}<br><span class="small mut">Leave fuel override blank to use the fuel log for this trip #.</span>`}
+    if(kind==='fixed'){for(const el of fm.querySelectorAll('[data-li]'))r._items[+el.dataset.li].amt=el.value===''?null:+el.value;$('#calc').innerHTML=`Week total <b>${money(r._items.reduce((a,i)=>a+(+i.amt||0),0)+(nv('xamt')||0),2)}</b>`}
+    if(kind==='studentpay'){const c=['wages','taxes','workComp','other'].reduce((a,k)=>a+(nv(k)||0),0);$('#calc').innerHTML=`Cost to you <b>${money(c,2)}</b> · after training pay <b>${money(c-(nv('trainingPay')||0),2)}</b>`}}
+  fm.addEventListener('input',e=>{if(e.target.name==='miles')milesTouched=true;if(e.target.name==='revenue')e.target.dataset.auto='0';calc()});
+  if(kind==='trips'&&!isNew)fm.elements.revenue.dataset.auto='0';
+  $('#seg')?.addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if(!b)return;type=b.dataset.ty;for(const x of $('#seg').children)x.setAttribute('aria-pressed',x===b);calc()});if($('#calc'))calc();
+  $('#delBtn')?.addEventListener('click',async e=>{if(e.target.dataset.arm!=='1'){e.target.dataset.arm='1';e.target.textContent='Tap again to delete';return}try{await db.doc(`years/${year}/${kind}/${r.id}`).delete();dlg.close();const{id,_items,...d}=r;toast('Deleted.',async()=>{await db.doc(`years/${year}/${kind}/${id}`).set(clean(d))})}catch(err){toast('Could not delete. Try again.')}});
+  fm.addEventListener('submit',async e=>{e.preventDefault();let d={};
+    if(kind==='fuel'){const c=nv('cost'),g=nv('gal');d={date:v('date'),type,trip:v('trip').trim(),loc:v('loc').trim(),gal:g,cost:c,ppg:nv('ppg')??(c&&g?Math.round(c/g*1000)/1000:null),odo:nv('odo'),miles:type==='reefer'?null:nv('miles'),partial:fm.elements.partial.checked}}
+    if(kind==='trips'){d={date:v('date'),trip:v('trip').trim()};for(const k of['pickup','delivery','customer','trailer'])d[k]=v(k).trim();for(const k of['dispatch','actual','deadhead','lineHaul','fsc','revenue','fuelCost'])d[k]=nv(k)}
+    if(kind==='expenses'){d={date:v('date'),cost:nv('cost'),desc:v('desc').trim(),cat:fm.elements.cat.value,trip:v('trip').trim()};if(v('student'))d.student=v('student')}
+    if(kind==='fixed'){calc();const items=r._items.filter(i=>+i.amt);if(v('xname').trim()&&nv('xamt'))items.push({name:v('xname').trim(),group:'Other fixed',amt:nv('xamt')});d={date:v('date'),note:v('note').trim(),items};if(rec?.est)d.est=true;if(rec?.weeks)d.weeks=rec.weeks}
+    if(kind==='students')d={name:v('name').trim(),start:v('start'),end:v('end'),notes:v('notes').trim()};
+    if(kind==='studentpay'){d={date:v('date'),student:v('student'),note:v('note').trim()};for(const k of['wages','taxes','workComp','other','trainingPay'])d[k]=nv(k)}
+    if(d.date&&d.date.slice(0,4)!==year)return toast(`Date is outside ${year} — switch the year at the top first.`);
+    d.ts=rec?.ts||Date.now();const btn=fm.querySelector('.save');btn.disabled=true;
+    try{const ref=isNew?db.collection(`years/${year}/${kind}`).doc():db.doc(`years/${year}/${kind}/${r.id}`);await ref.set(clean(d));dlg.close();toast(isNew?'Saved.':'Changes saved.')}catch(err){btn.disabled=false;toast(err?.code==='quota_exceeded'?'Storage is full — nothing saved.':'Could not save. Try again.')}})}
+let tt;function toast(msg,undo){$('#tMsg').textContent=msg;$('#tUndo').style.display=undo?'':'none';$('#tUndo').onclick=async()=>{$('#toast').classList.remove('on');try{await undo()}catch(e){}};$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?7000:2800)}
+
+/* ---------- Prime settlement reader ---------- */
+async function pdfLines(doc){const out=[];for(let p=1;p<=doc.numPages;p++){const tc=await (await doc.getPage(p)).getTextContent();const rows=[];
+  for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=it.transform[5],x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<2.5);if(!r){r={y,items:[]};rows.push(r)}r.items.push({x,s:it.str})}
+  rows.sort((a,b)=>b.y-a.y);for(const r of rows)out.push(r.items.sort((a,b)=>a.x-b.x).map(i=>i.s.trim()).join(' ').replace(/\s+/g,' ').trim())}return out}
+const PRIME_FIXED={NP:['Truck payment','Truck payment & lease'],AP:['APU rental','Truck payment & lease'],NE:['TNT deferred payment','Truck payment & lease'],OW:['Occupational accident insurance','Insurance'],LP:['License & permits','Permits & road taxes'],LF:['Federal highway use tax','Permits & road taxes'],SF:['Fuel tax charges','Permits & road taxes'],AS:['Accounting service','Prime fees & services'],PE:['Direct primary care','Health'],S3:['Sleep monitor','Health'],NQ:['Navigation charge','Prime fees & services'],IM:['Image trips','Prime fees & services'],FC:['Fuel card charge','Prime fees & services'],MG:['Mileage charge','Mileage charge'],EZ:['Tolls (E-ZPass)','Other fixed']};
+const PRIME_SKIP=new Set(['UF','UE','RF','TW','WI','UW','EF']);/* fuel, washes (already in your logs) and emergency-fund savings */
+const NUM=/^-?[\d,]*\.\d\d[-+]?$/,val=t=>{const neg=/-$/.test(t)||t.startsWith('-');const v=parseFloat(t.replace(/[-+,]/g,''));return neg?-v:v};
+function parsePrime(lines){
+  const txt=lines.join('\n'),R={date:null,fixed:[],fuelDiscount:0,credits:[],trips:{},student:null,warnings:[]};
+  const dm=txt.match(/SETTLEMENTS DATE:\s*(\d\d)\/(\d\d)\/(\d\d)/);if(dm)R.date=`20${dm[1]}-${dm[2]}-${dm[3]}`;else R.warnings.push('No settlement date found — is this a Prime settlement statement?');
+  let sec='';const fx={};const wage={wages:0,taxes:0,workComp:0,other:0,code:''};
+  for(const raw of lines){const l=raw.trim();
+    if(/REVENUE SECTION/.test(l)){sec='rev';continue}if(/REIMBURSEMENT SECTION/.test(l)){sec='reimb';continue}if(/DEDUCTION SECTION/.test(l)){sec='ded';continue}if(/WAGE EXPENSE/.test(l)){sec='wage';continue}if(/^\s*ACCOUNTS\s*$|OPERATING STATEMENT|SETTLEMENT RECAP/.test(l)){sec='';continue}
+    if(!sec)continue;const m=l.match(/^([A-Z0-9]{2})\s+(?:([A-Z0-9]{7})\s+)?(?:(\d\d)\s+)?(\d{1,2})\s+(\d{4})\s+(.+)$/);if(!m)continue;
+    const [,code,order,,,,rest]=m,toks=rest.split(' ');
+    if(sec==='rev'){let amt=null;const plus=rest.match(/(-?[\d,]*\.\d\d)(-?)\s*\+/);if(plus)amt=val(plus[1]+plus[2]);else{for(let i=toks.length-1;i>=0;i--)if(NUM.test(toks[i])){amt=val(toks[i]);break}}if(amt==null)continue;
+      const desc=rest.replace(/[\d,.+\-\s]+(SOLO|TEAM)?\s*$/,'').trim();
+      if(order&&/^\d{7}$/.test(order)){const t=R.trips[order]||(R.trips[order]={trip:order,lineHaul:0,fsc:0,other:0,route:'',miles:null});
+        if(code==='RV'){t.lineHaul+=amt;const mi=rest.match(/TRIP REVENUE\s+(\d+)/);if(mi){t.miles=+mi[1];t.mmdd=m[5]}}else if(code==='FS'||code==='FN')t.fsc+=amt;else t.other+=amt}
+      else R.credits.push({name:desc||code,amt})}
+    if(sec==='ded'){const nums=[];while(toks.length&&NUM.test(toks[toks.length-1]))nums.unshift(toks.pop());if(!nums.length)continue;const desc=toks.join(' ');
+      if(code==='UD'||code==='RD'||code==='ED'){R.fuelDiscount+=-val(nums[nums.length-1]);continue}
+      if(code==='BB'){R.credits.push({name:'Truck wash discount',amt:-val(nums[nums.length-1])});continue}
+      if(code==='PF'){wage.other+=val(nums[nums.length-1]);continue}
+      if(PRIME_SKIP.has(code))continue;
+      const amt=val(nums[nums.length-1]),[name,group]=PRIME_FIXED[code]||[desc.replace(/\s+A\d{6}$/,'')||code,'Other fixed'];
+      const k=name+'|'+group;fx[k]=(fx[k]||0)+amt}
+    if(sec==='wage'){const nums=[];while(toks.length&&NUM.test(toks[toks.length-1]))nums.unshift(toks.pop());if(!nums.length)continue;const a=val(nums[nums.length-1]),fm=rest.match(/FOR\s+([A-Z0-9]{4,8})/);if(fm)wage.code=fm[1];
+      if(code==='WD')wage.wages+=a;else if(code==='DF'||code==='DU')wage.taxes+=a;else if(code==='WC')wage.workComp+=a;else wage.other+=a}}
+  R.fixed=Object.entries(fx).map(([k,amt])=>{const[name,group]=k.split('|');return{name,group,amt:Math.round(amt*100)/100}});
+  R.fuelDiscount=Math.round(R.fuelDiscount*100)/100;
+  for(const t of Object.values(R.trips)){const rm=txt.match(new RegExp(t.trip+'[^\\n]*TRIP REVENUE[^\\n]*\\n([^\\n]*)'));if(rm&&!NUM.test(rm[1].trim().split(' ')[0]))t.route=rm[1].replace(/\s[\d.]+$/,'').trim();for(const k of['lineHaul','fsc','other'])t[k]=Math.round(t[k]*100)/100}
+  if(wage.wages||wage.taxes||wage.workComp){const em=txt.match(new RegExp('EMPLOYEE:\\s*'+(wage.code||'[A-Z0-9]+')+'\\s+([A-Z][A-Z .\'-]+?)\\s+(SICK|\\n)'));const nm=em?em[1].trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):(wage.code||'Student');
+    const seat=[...txt.matchAll(/(\d\d)\/(\d\d) [A-Z]{3} C [A-Z] [\d.]+ [\d.]+ [\d.]+ [\d.]+ [\d.]+ [\d.]+ ([\d.]+)/g)].filter(x=>+x[3]>0).map(x=>x[1]+'-'+x[2]);
+    R.student={name:nm,code:wage.code,wages:+wage.wages.toFixed(2),taxes:+wage.taxes.toFixed(2),workComp:+wage.workComp.toFixed(2),other:+wage.other.toFixed(2),firstDay:seat[0]?`${R.date?.slice(0,4)||''}-${seat[0]}`:null}}
+  else if(wage.other)R.fixed.push({name:'Payroll fee',group:'Prime fees & services',amt:+wage.other.toFixed(2)});
+  return R}
+
+/* ---------- Prime statement upload ---------- */
+let pdfjsP=null;const loadScript=src=>new Promise((ok,bad)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>bad(new Error('load'));document.head.appendChild(s)});
+function pdfjsReady(){const B=window.PDFJS_BASE||'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';return pdfjsP||(pdfjsP=loadScript(B+'pdf.min.js').then(()=>loadScript(B+'pdf.worker.min.js')).then(()=>window.pdfjsLib))}
+const routeParts=r=>{const s=r.split(/ (?=[EL] )/);const legs=s.slice(1).map(x=>({t:x[0],city:x.slice(2)}));const li=legs.findIndex(l=>l.t==='L');return{pickup:li<0?s[0]:(li===0?s[0]:legs[li-1].city),delivery:legs.length?legs[legs.length-1].city:''}};
+const pf=document.createElement('input');pf.type='file';pf.accept='application/pdf,.pdf';pf.multiple=true;pf.hidden=true;document.body.appendChild(pf);
+function uploadPrime(){if(!canWrite)return toast('Saving is not available here.');pf.value='';pf.click()}
+$('#fxUpload').onclick=uploadPrime;
+pf.addEventListener('change',async()=>{const files=[...pf.files];if(!files.length)return;$('#dTitle').textContent='Reading Prime statements…';$('#dBody').innerHTML='<div class="kindpick"><p class="mut">Reading '+files.length+' file'+(files.length>1?'s':'')+'…</p></div>';if(!dlg.open)dlg.showModal();
+  let lib;try{lib=await pdfjsReady()}catch(e){$('#dBody').innerHTML='<div class="kindpick"><p>Couldn\'t load the PDF reader. Check your connection and try again.</p></div>';return}
+  const out=[];for(const f of files){try{const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const r=parsePrime(await pdfLines(doc));r.file=f.name;out.push(r)}catch(e){out.push({file:f.name,warnings:['Could not read this PDF.'],fixed:[],credits:[],trips:{}})}}
+  reviewPrime(out)});
+function reviewPrime(list){const ytd=S.importMeta.ytdThrough||'';
+  const html=list.map((r,n)=>{const ok=!!r.date,id=r.date?'prime-'+r.date.replace(/-/g,''):'',dup=S.fixed.some(d=>d.id===id),old=ok&&ytd&&r.date<=ytd,fxT=r.fixed.reduce((a,i)=>a+i.amt,0),crT=r.credits.reduce((a,c)=>a+c.amt,0);
+    const trips=Object.values(r.trips).filter(t=>t.lineHaul>0);const nt=trips.filter(t=>!S.trips.some(x=>tripKey(x.trip)===t.trip));r._new=nt;
+    const st=r.student,stMatch=st&&S.students.find(s=>s.name.toLowerCase()===st.name.toLowerCase());
+    const warn=[...(r.warnings||[]),dup?'This statement was already imported — importing again replaces it.':'',old?`Already counted in your year-to-date numbers (through ${fmtD(ytd)}). Importing it would count this week twice.`:''].filter(Boolean);
+    return`<div class="card" style="margin:0"><h3>${ok?'Settlement '+fmtD(r.date):esc(r.file)}</h3>${warn.map(w=>`<p class="small neg" style="margin:6px 0">${esc(w)}</p>`).join('')}
+    ${ok?`<table class="ledger" style="margin-top:8px"><tbody>${r.fixed.map(i=>`<tr><td>${esc(i.name)} <span class="small mut">· ${esc(i.group)}</span></td><td>${money(i.amt,2)}</td></tr>`).join('')}<tr class="tot"><td>Fixed costs this week</td><td>${money(fxT,2)}</td></tr>
+    ${r.fuelDiscount?`<tr><td>Prime fuel discounts (lowers your fuel cost)</td><td>${money(r.fuelDiscount,2)}</td></tr>`:''}${r.credits.map(c=>`<tr><td>Other Prime pay: ${esc(c.name)}</td><td>${money(c.amt,2)}</td></tr>`).join('')}
+    ${st?`<tr><td>Student pay: ${esc(st.name)} ${stMatch?'':'<span class="tag est">new student</span>'}<div class="small mut">wages ${money(st.wages,2)} · taxes ${money(st.taxes,2)} · work comp ${money(st.workComp,2)} · other ${money(st.other,2)}</div></td><td>${money(st.wages+st.taxes+st.workComp+st.other,2)}</td></tr>`:''}</tbody></table>
+    ${trips.length?`<p class="small" style="margin:10px 0 4px"><b>Trips on this statement</b></p>${trips.map(t=>{const isNew=nt.includes(t);return`<label class="small" style="display:flex;gap:8px;align-items:center;padding:3px 0">${isNew?`<input type="checkbox" data-nt="${n}:${esc(t.trip)}" checked>`:'<span style="width:13px">✓</span>'}<span>#${esc(t.trip)} ${esc(t.route)} · ${money(t.lineHaul+t.fsc+t.other,2)} ${isNew?'<b>— not in your trips; add it</b>':'<span class="mut">already in Trips</span>'}</span></label>`}).join('')}`:''}
+    <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700"><input type="checkbox" data-imp="${n}" ${old?'':'checked'}> Import this statement</label>`:''}</div>`}).join('');
+  $('#dTitle').textContent='Review Prime statements';$('#dBody').innerHTML=`<div style="padding:16px 18px;display:grid;gap:14px">${html}<div class="acts"><span class="small mut">Fuel, DEF, reefer fuel and washes are skipped here — they're already in your own logs.</span><button class="save" id="impGo">Import</button></div></div>`;
+  $('#impGo').onclick=async()=>{const btn=$('#impGo');btn.disabled=true;let nW=0,nT=0,nS=0;
+    try{for(const [n,r] of list.entries()){const cb=$(`[data-imp="${n}"]`);if(!cb||!cb.checked)continue;const ds=r.date.replace(/-/g,'');
+      await db.doc(`years/${year}/fixed/prime-${ds}`).set(clean({date:r.date,note:'Prime settlement (from PDF)',source:'prime',items:r.fixed,fuelDiscount:r.fuelDiscount||0,credits:r.credits,weeks:1,ts:Date.now()}));nW++;
+      if(r.student){let s=S.students.find(x=>x.name.toLowerCase()===r.student.name.toLowerCase());let sid=s?.id;if(!sid){const ref=db.collection(`years/${year}/students`).doc();await ref.set({name:r.student.name,start:r.student.firstDay||r.date,end:'',notes:'Added from a Prime statement',ts:Date.now()});sid=ref.id}
+        await db.doc(`years/${year}/studentpay/prime-${ds}`).set(clean({date:r.date,student:sid,wages:r.student.wages,taxes:r.student.taxes,workComp:r.student.workComp,other:r.student.other,trainingPay:0,note:'From Prime statement',ts:Date.now()}));nS++}
+      for(const t of r._new){const c=$(`[data-nt="${n}:${t.trip}"]`);if(!c||!c.checked)continue;const rp=routeParts(t.route||'');
+        await db.collection(`years/${year}/trips`).doc().set(clean({date:t.mmdd?`${r.date.slice(0,4)}-${t.mmdd.slice(0,2)}-${t.mmdd.slice(2)}`:r.date,trip:t.trip,pickup:rp.pickup,delivery:rp.delivery,customer:'',trailer:'',dispatch:t.miles,actual:t.miles,deadhead:null,lineHaul:t.lineHaul,fsc:t.fsc,revenue:Math.round((t.lineHaul+t.fsc+t.other)*100)/100,fuelCost:null,ts:Date.now()}));nT++}}
+      dlg.close();toast(`Imported ${nW} statement${nW===1?'':'s'}${nT?`, ${nT} new trip${nT===1?'':'s'}`:''}${nS?`, student pay`:''}.`)}catch(e){btn.disabled=false;toast('Import stopped partway — check Fixed costs and try again.')}}}
+
+/* ---------- reports ---------- */
+const REPORTS={pl:'Profit & loss',trips:'Trip profitability',cust:'Revenue by customer',fuel:'Fuel by month & state',exp:'Expense detail',fixed:'Fixed costs',stud:'Students & training',tax:'Tax worksheet'};
+const RP={type:'pl',per:'year',from:'',to:''};
+function rpRange(){const y=year;if(RP.per==='year')return[`${y}-01-01`,`${y}-12-31`,`Full year ${y}`];const q=RP.per.match(/^q(\d)$/);if(q){const s=(q[1]-1)*3+1,e=s+2,last=new Date(+y,e,0).getDate();return[`${y}-${String(s).padStart(2,'0')}-01`,`${y}-${String(e).padStart(2,'0')}-${last}`,`Q${q[1]} ${y}`]}
+  const m=RP.per.match(/^m(\d+)$/);if(m){const mm=String(m[1]).padStart(2,'0');return[`${y}-${mm}-01`,`${y}-${mm}-${new Date(+y,+m[1],0).getDate()}`,`${MON[m[1]-1]} ${y}`]}
+  return[RP.from||`${y}-01-01`,RP.to||`${y}-12-31`,`${RP.from?fmtD(RP.from):'start'} – ${RP.to?fmtD(RP.to):'end'}, ${y}`]}
+const stateOf=l=>{const m=String(l||'').replace(/[\s,.]+$/,'').match(/\b([A-Z]{2})$/i);return m?m[1].toUpperCase():'Unknown'};
+const EXP_GROUP={'Lumper':'Lumpers & washouts','Washout':'Lumpers & washouts','Repairs':'Repairs & tires','Tires':'Repairs & tires','Students':'Students (supplies, meals, other)','Insurance':'Insurance','Permits & fees':'Permits, licenses & fees','Tolls':'Tolls, parking & scales','Parking & scales':'Tolls, parking & scales','Cash fuel':'Fuel','Meals':'Meals (actual receipts)','Lodging & laundry':'Lodging & laundry','Phone & tech':'Phone, tech & supplies','Supplies':'Phone, tech & supplies','Other':'Other'};
+const FX_GROUP={'Truck payment & lease':'Truck payment & lease','Insurance':'Insurance','Permits & road taxes':'Permits, licenses & fees','Prime fees & services':'Prime fees, mileage charge & services','Mileage charge':'Prime fees, mileage charge & services','Health':'Health (direct primary care)','Other fixed':'Tolls, parking & scales'};
+function buildReport(){const[a,b,label]=rpRange(),inR=d=>d&&d>=a&&d<=b,I=idx();
+  const fuel=S.fuel.filter(f=>inR(f.date)),trips=S.trips.filter(t=>inR(t.date)),exp=S.expenses.filter(e=>inR(e.date)),fx=S.fixed.filter(d=>inR(d.date)),sp=S.studentpay.filter(p=>inR(p.date));
+  const sum=(xs,f)=>xs.reduce((s,x)=>s+(+f(x)||0),0),M=v=>money(v,2),out={title:REPORTS[RP.type],period:label,sections:[]};
+  const freight=sum(trips,t=>t.revenue),cred=sum(fx,fxCred),train=sum(sp,p=>p.trainingPay),fuelLog=sum(fuel,f=>f.cost),disc=sum(fx,fxDisc),fixedT=sum(fx,fxSum),expT=sum(exp,e=>e.cost),studT=sum(sp,spCost);
+  const income=freight+cred+train,cost=fuelLog-disc+fixedT+expT+studT,net=income-cost;
+  if(RP.type==='pl'){const g={};const add=(k,v)=>g[k]=(g[k]||0)+v;add('Fuel',fuelLog-disc);for(const d of fx)for(const i of d.items||[])add(FX_GROUP[i.group]||'Other',+i.amt||0);for(const e of exp)add(EXP_GROUP[e.cat]||'Other',+e.cost||0);add('Student wages, payroll taxes & work comp',studT);
+    out.sections.push({h:'Income',cols:['Line','Amount'],rows:[['Freight revenue (line haul, fuel surcharge, trip pay)',M(freight)],['Other Prime pay (detention, stop pay, toll pay, incentives)',M(cred)],['Training pay',M(train)]],foot:['Total income',M(income)]});
+    out.sections.push({h:'Expenses',cols:['Line','Amount'],rows:Object.entries(g).filter(x=>Math.abs(x[1])>.004).sort((x,y)=>y[1]-x[1]).map(([k,v])=>[k,M(v)]),foot:['Total expenses',M(cost)]});
+    out.sections.push({h:'Result',cols:['Line','Amount'],rows:[['Net profit before per diem and taxes',M(net)],['Fuel bought before Prime discounts',M(fuelLog)],['Prime fuel discounts',M(disc)],['Miles (trip actual miles)',num(sum(trips,t=>t.actual))],['Revenue per mile',sum(trips,t=>t.actual)?M(freight/sum(trips,t=>t.actual)):'—'],['All-in cost per mile',sum(trips,t=>t.actual)?M(cost/sum(trips,t=>t.actual)):'—']]})}
+  if(RP.type==='trips'){const rows=trips.map(t=>({t,c:tripCalc(t,I)})).sort((x,y)=>(x.t.date||'').localeCompare(y.t.date||''));
+    out.sections.push({h:`${rows.length} trips`,cols:['Date','Trip #','Route','Customer','Miles','Revenue','$/mi','Fuel','Expenses','Net'],num:[4,5,6,7,8,9],rows:rows.map(({t,c})=>[fmtD(t.date),t.trip,`${t.pickup||''} → ${t.delivery||''}`,t.customer||'',num(t.actual),M(t.revenue),c.rpm?M(c.rpm):'',M(c.fuel),M(c.exp),M(c.net)]),foot:['Total','','','',num(sum(trips,t=>t.actual)),M(freight),'',M(sum(rows,r=>r.c.fuel)),M(sum(rows,r=>r.c.exp)),M(sum(rows,r=>r.c.net))]})}
+  if(RP.type==='cust'){const g={};for(const t of trips){const k=(t.customer||'(no customer)').trim();const c=tripCalc(t,I),o=g[k]||(g[k]={n:0,rev:0,mi:0,net:0});o.n++;o.rev+=+t.revenue||0;o.mi+=+t.actual||0;o.net+=c.net}
+    out.sections.push({h:'Customers, highest revenue first',cols:['Customer','Loads','Miles','Revenue','$/mi','Net after trip costs'],num:[1,2,3,4,5],rows:Object.entries(g).sort((x,y)=>y[1].rev-x[1].rev).map(([k,o])=>[k,o.n,num(o.mi),M(o.rev),o.mi?M(o.rev/o.mi):'',M(o.net)]),foot:['Total',trips.length,num(sum(trips,t=>t.actual)),M(freight),'',M(sum(trips,t=>tripCalc(t,I).net))]})}
+  if(RP.type==='fuel'){const bm={},bs={};for(const f of fuel){const k=f.date.slice(0,7),o=bm[k]||(bm[k]={dg:0,dc:0,rg:0,rc:0,fg:0,fc:0,mi:0,mg:0});const g=+f.gal||0,c=+f.cost||0;if(f.type==='diesel'){o.dg+=g;o.dc+=c;if(mpgOf(f)){o.mi+=f.miles;o.mg+=g}}else if(f.type==='reefer'){o.rg+=g;o.rc+=c}else{o.fg+=g;o.fc+=c}
+      const s=stateOf(f.loc),p=bs[s]||(bs[s]={n:0,g:0,c:0});p.n++;p.g+=g;p.c+=c}
+    out.sections.push({h:'By month',cols:['Month','Diesel gal','Diesel $','Diesel $/gal','MPG','Reefer gal','Reefer $','DEF gal','DEF $'],num:[1,2,3,4,5,6,7,8],rows:Object.keys(bm).sort().map(k=>{const o=bm[k];return[`${MON[+k.slice(5)-1]} ${k.slice(0,4)}`,num(o.dg,1),M(o.dc),o.dg?M(o.dc/o.dg):'',o.mg?num(o.mi/o.mg,1):'',num(o.rg,1),M(o.rc),num(o.fg,1),M(o.fc)]}),foot:['Total',num(sum(Object.values(bm),o=>o.dg),1),M(sum(Object.values(bm),o=>o.dc)),'','',num(sum(Object.values(bm),o=>o.rg),1),M(sum(Object.values(bm),o=>o.rc)),num(sum(Object.values(bm),o=>o.fg),1),M(sum(Object.values(bm),o=>o.fc))]});
+    out.sections.push({h:'Purchases by state (all fuel types)',cols:['State','Stops','Gallons','Cost'],num:[1,2,3],rows:Object.entries(bs).sort((x,y)=>y[1].g-x[1].g).map(([k,p])=>[k,p.n,num(p.g,1),M(p.c)]),foot:['Total',fuel.length,num(sum(fuel,f=>f.gal),1),M(fuelLog)],note:`Prime fuel discounts this period: ${M(disc)}. State is read from the location you typed; "Unknown" means no 2-letter state at the end.`})}
+  if(RP.type==='exp'){const g={};for(const e of exp)(g[e.cat||'Other']=g[e.cat||'Other']||[]).push(e);
+    for(const [k,es] of Object.entries(g).sort((x,y)=>sum(y[1],e=>e.cost)-sum(x[1],e=>e.cost)))out.sections.push({h:k,cols:['Date','Description','Trip #','Cost'],num:[3],rows:[...es].sort((x,y)=>x.date.localeCompare(y.date)).map(e=>[fmtD(e.date),e.desc,e.trip||'',M(e.cost)]),foot:['Total','','',M(sum(es,e=>e.cost))]});
+    if(!exp.length)out.sections.push({h:'No expenses in this period',cols:[],rows:[]})}
+  if(RP.type==='fixed'){const g={};for(const d of fx)for(const i of d.items||[]){const k=i.name;g[k]=g[k]||{grp:i.group,v:0};g[k].v+=+i.amt||0}
+    out.sections.push({h:'By line',cols:['Line','Group','Amount'],num:[2],rows:Object.entries(g).sort((x,y)=>y[1].v-x[1].v).map(([k,o])=>[k,o.grp,M(o.v)]),foot:['Total','',M(fixedT)]});
+    out.sections.push({h:'By settlement',cols:['Date','Note','Fixed costs','Fuel discounts','Other Prime pay'],num:[2,3,4],rows:[...fx].sort((x,y)=>x.date.localeCompare(y.date)).map(d=>[fmtD(d.date),d.note||'',M(fxSum(d)),M(fxDisc(d)),M(fxCred(d))]),foot:['Total','',M(fixedT),M(disc),M(cred)]})}
+  if(RP.type==='stud'){const se=exp.filter(isStuExp);out.sections.push({h:'By student',cols:['Student','Wages','Taxes, comp & fees','Expenses','Training pay','Net cost'],num:[1,2,3,4,5],rows:S.students.map(s=>{const p=sp.filter(x=>x.student===s.id),w=sum(p,x=>x.wages),t=sum(p,x=>(+x.taxes||0)+(+x.workComp||0)+(+x.other||0)),e=sum(se.filter(x=>x.student===s.id),x=>x.cost),tp=sum(p,x=>x.trainingPay);return[s.name,M(w),M(t),M(e),M(tp),M(w+t+e-tp)]}),foot:['Total',M(sum(sp,x=>x.wages)),M(sum(sp,x=>(+x.taxes||0)+(+x.workComp||0)+(+x.other||0))),M(sum(se,x=>x.cost)),M(train),M(studT+sum(se,x=>x.cost)-train)]});
+    out.sections.push({h:'Pay by week',cols:['Week ending','Student','Wages','Taxes','Work comp','Other','Training pay'],num:[2,3,4,5,6],rows:[...sp].sort((x,y)=>x.date.localeCompare(y.date)).map(p=>[fmtD(p.date),stuName(p.student),M(p.wages),M(p.taxes),M(p.workComp),M(p.other),M(p.trainingPay||0)])})}
+  if(RP.type==='tax'){const s=setv(),frac=(new Date(b)-new Date(a))/864e5/365,est=estDays(),daysY=s.days!=null&&s.days!==''?+s.days:est;
+    const days=RP.per==='year'?daysY:[...new Set([...S.fuel,...S.expenses].map(r=>r.date).filter(inR))].length,pd=days*s.rate*s.pct/100,profit=net-pd,se=Math.max(0,profit*.9235*.153);
+    out.sections.push({h:'Estimate',cols:['Line','Amount'],rows:[['Total income',M(income)],['Total expenses',M(-cost)],[`Per diem: ${days} days × $${s.rate} × ${s.pct}%`,M(-pd)],['Estimated profit',M(profit)],['Self-employment tax: 15.3% × 92.35% of profit',M(se)],[`Set aside at ${s.set}% of profit`,M(Math.max(0,profit*s.set/100))]],note:'Rough planning numbers, not tax advice. For a partial year, per diem days are the days with a fuel or expense entry; use your logbook count for filing.'})}
+  return out}
+function renderReports(){const r=buildReport();$('#rpOut').innerHTML=rpHTML(r)}
+function coIds(){const c=S.company;return[c.usdot?'USDOT '+c.usdot:'',c.mc?'MC '+c.mc:''].filter(Boolean).join(' · ')}
+function rpHTML(r){const c=S.company;return`<div class="rp"><h2>${esc(r.title)}</h2><p class="mut" style="margin-bottom:2px"><b>${esc(c.name||'')}</b>${coIds()?' · '+esc(coIds()):''}${c.address?' · '+esc(c.address):''}${c.phone?' · '+esc(c.phone):''}${c.email?' · '+esc(c.email):''}</p><p class="mut">${esc(r.period)} · made ${fmtD(today())}, ${today().slice(0,4)}</p>${r.sections.map(s=>`<h3>${esc(s.h)}</h3>${s.cols.length?`<div class="scroll"><table><thead><tr>${s.cols.map((c,i)=>`<th class="${(s.num||[]).includes(i)||(s.cols.length===2&&i===1)?'n':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(row=>`<tr>${row.map((v,i)=>`<td class="${(s.num||[]).includes(i)||(s.cols.length===2&&i===1)?'n':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}${s.foot?`<tr class="tot">${s.foot.map((v,i)=>`<td class="${(s.num||[]).includes(i)||(s.cols.length===2&&i===1)?'n':''}">${esc(v)}</td>`).join('')}</tr>`:''}</tbody></table></div>`:''}${s.note?`<p class="small mut">${esc(s.note)}</p>`:''}`).join('')}<p class="small mut" style="margin-top:18px">Made with Hyperhaul</p></div>`}
+const rpCSV=r=>{const q=v=>{const s=String(v??'');return/[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};return[[r.title],[S.company.name||'',coIds()],[r.period],[],...r.sections.flatMap(s=>[[s.h],s.cols,...s.rows,...(s.foot?[s.foot]:[]),[]])].map(row=>row.map(q).join(',')).join('\n')};
+const rpDoc=r=>`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(r.title)} — ${esc(r.period)}</title><style>body{font:14px/1.45 system-ui,sans-serif;color:#12121c;margin:32px auto;max-width:900px;padding:0 20px}h2{font-size:26px;margin:0;border-bottom:4px solid #ff2d95;padding-bottom:6px}h3{margin:22px 0 6px;color:#141f52}.mut{color:#5d5b70}.small{font-size:12px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #dedbe8}th{font-size:12px;color:#5d5b70}.n{text-align:right;white-space:nowrap}.tot td{font-weight:700;border-top:2px solid #12121c}@media print{body{margin:0}}</style></head><body>${rpHTML(r)}</body></html>`;
+const fileBase=r=>`${r.title} ${r.period}`.replace(/&/g,'and').replace(/[^\w .\-]/g,' ').replace(/\s+/g,' ').trim();
+$('#rpType').innerHTML=Object.entries(REPORTS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+$('#rpPer').innerHTML=`<option value="year">Full year</option>${[1,2,3,4].map(q=>`<option value="q${q}">Q${q}</option>`).join('')}${MON.map((m,i)=>`<option value="m${i+1}">${m}</option>`).join('')}<option value="custom">Custom dates…</option>`;
+for(const id of['rpType','rpPer','rpFrom','rpTo'])$('#'+id).addEventListener('input',e=>{const k={rpType:'type',rpPer:'per',rpFrom:'from',rpTo:'to'}[id];RP[k]=e.target.value;if(id==='rpPer'&&RP.per==='custom'&&!RP.from){RP.from=$('#rpFrom').value=`${year}-01-01`;RP.to=$('#rpTo').value=today().slice(0,4)===year?today():`${year}-12-31`}$('#rpCustom').hidden=RP.per!=='custom';renderReports()});
+async function rpSave(kind){const r=buildReport(),dl=await claude.use('downloads');if(!dl)return toast('Downloads are not available here.');try{await dl.save(kind==='csv'?{filename:fileBase(r)+'.csv',data:rpCSV(r)}:{filename:fileBase(r)+'.html',data:rpDoc(r)})}catch(e){toast('Download was not completed.')}}
+$('#rpCsv').onclick=()=>rpSave('csv');$('#rpHtml').onclick=()=>rpSave('html');
+if(window.LOCAL_APP){$('#rpPrint').hidden=false;$('#rpPrint').onclick=()=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print.');w.document.write(rpDoc(buildReport()));w.document.close();w.focus();setTimeout(()=>w.print(),300)}}
+
+function renderCompany(){const c=S.company;$('#coLine').textContent=[c.name||'Self-employed OTR',coIds()].filter(Boolean).join(' · ');const f=$('#coForm');for(const k of['name','usdot','mc','address','phone','email'])if(document.activeElement!==f.elements[k])f.elements[k].value=c[k]||'';if($('#rpOut').childElementCount)renderReports()}
+$('#coForm').addEventListener('submit',async e=>{e.preventDefault();if(!db||!canWrite)return toast('Saving is not available here.');const f=e.target,d={};for(const k of['name','usdot','mc','address','phone','email'])d[k]=f.elements[k].value.trim();try{await db.doc('meta/company').set(d);$('#coMsg').textContent='Saved.'}catch(err){$('#coMsg').textContent='Could not save.'}});
+/* ---------- csv ---------- */
+$('#csvBtn').onclick=async()=>{const dl=await claude.use('downloads');if(!dl)return toast('Downloads are not available here.');const q=v=>{const s=String(v??'');return/[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};const I=idx(),asc=a=>[...a].sort(byDate).reverse();
+  const part=(title,cols,rows)=>[title,cols.join(','),...rows.map(r=>cols.map(c=>q(r[c])).join(','))].join('\n');
+  const csv=[part('FUEL',['date','type','loc','gal','cost','ppg','odo','miles','trip'],asc(S.fuel)),part('TRIPS',['date','trip','pickup','delivery','customer','trailer','dispatch','actual','deadhead','lineHaul','fsc','revenue','fuel','expenses','net'],asc(S.trips).map(t=>{const c=tripCalc(t,I);return{...t,fuel:c.fuel.toFixed(2),expenses:c.exp.toFixed(2),net:c.net.toFixed(2)}})),part('EXPENSES',['date','desc','cat','cost','trip','studentName'],asc(S.expenses).map(e=>({...e,studentName:stuName(e.student)}))),
+    part('FIXED COSTS',['date','line','group','amount','note'],asc(S.fixed).flatMap(d=>(d.items||[]).map(i=>({date:d.date,line:i.name,group:i.group,amount:i.amt,note:d.note})))),part('STUDENT PAY',['date','studentName','wages','taxes','workComp','other','trainingPay','note'],asc(S.studentpay).map(p=>({...p,studentName:stuName(p.student)})))].join('\n\n');
+  try{await dl.save({filename:`Hyperhaul ${year}.csv`,data:csv})}catch(e){toast('Download was not completed.')}};
+
+/* ---------- data ---------- */
+async function connect(){subs.forEach(u=>u());subs=[];for(const k of['fuel','trips','expenses','fixed','students','studentpay'])S[k]=[];S.settings={};renderAll();
+  db=await claude.use('db');const user=await claude.use('user');if(!db){$('#sync').textContent='Sign in to claude.ai to load your ledger.';$('#addBtn').disabled=true;return}
+  try{const w=user?await user.can('data.write'):null;canWrite=w!==false}catch(e){canWrite=true}
+  let pending=10;const timer=setTimeout(()=>{$('#sync').textContent='Still loading — your data may be out of date.'},10000);
+  const done=snap=>{if(!snap.metadata.fromCache&&--pending<=0){clearTimeout(timer);$('#sync').textContent=`Synced · ${S.fuel.length} fuel · ${S.trips.length} trips · ${S.expenses.length} expenses · ${S.fixed.length} settlement weeks · ${S.students.length} students`}};
+  const err=e=>{clearTimeout(timer);$('#sync').textContent='Could not reach your saved data.'};
+  let rq;const rer=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(renderAll)};
+  for(const k of['fuel','trips','expenses','fixed','students','studentpay'])subs.push(db.collection(`years/${year}/${k}`).onSnapshot(s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));rer();done(s)},err));
+  subs.push(db.doc(`years/${year}/meta/settings`).onSnapshot(s=>{S.settings=s.exists?{...s.data()}:{};renderTaxes();done(s)},err));
+  subs.push(db.doc(`years/${year}/meta/import`).onSnapshot(s=>{S.importMeta=s.exists?{...s.data()}:{};done(s)},err));
+  subs.push(db.doc('meta/company').onSnapshot(s=>{S.company=s.exists?{...s.data()}:{};renderCompany();done(s)},err));
+  subs.push(db.doc('meta/fixedTemplate').onSnapshot(s=>{S.tmpl=s.exists&&Array.isArray(s.data().items)?clean(s.data().items):[];if(!tplDraft)renderFixed();done(s)},err))}
+route();connect();
+}
+</script>
+</body></html>
