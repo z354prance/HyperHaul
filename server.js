@@ -126,7 +126,7 @@ function readBody(req) {
 }
 const readJSON = async req => { try { return JSON.parse(await readBody(req) || '{}'); } catch { return {}; } };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
-const OPEN_FILES = new Set(['/login.html', '/icon.svg', '/icon.png', '/manifest.webmanifest']);
+const OPEN_FILES = new Set(['/login.html', '/icon.svg', '/icon.png', '/icon-192.png', '/icon-maskable.png', '/apple-touch-icon.png', '/manifest.webmanifest']);
 
 http.createServer(async (req, res) => {
   try {
@@ -148,6 +148,7 @@ http.createServer(async (req, res) => {
       fails.delete(ip); newSession(req, res); return send(res, 200, { ok: true });
     }
     if (route === '/api/logout' && req.method === 'POST') { if (ses) q.sesDel.run(ses); clearCookie(req, res); return send(res, 200, { ok: true }); }
+    if (req.method === 'GET' && route === '/apple-touch-icon-precomposed.png') return send(res, 200, fs.readFileSync(path.join(PUBLIC, 'apple-touch-icon.png')), 'image/png');
     if (req.method === 'GET' && OPEN_FILES.has(route)) return send(res, 200, fs.readFileSync(path.join(PUBLIC, route)), TYPES[path.extname(route)]);
 
     /* everything else needs a session when a password is set */
