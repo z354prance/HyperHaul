@@ -70,6 +70,21 @@ section>h2:first-child{font-size:clamp(22px,4vw,28px);margin:2px 0 4px}.foot{dis
 .card{background:var(--pan);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 1px 2px #0000000a}
 .grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ov{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin:12px 0 20px}@media(min-width:1000px){.ov{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+.hero{background:radial-gradient(120% 140% at 100% 0%,#2a1a6e 0%,var(--sign) 45%,#0b0b12 100%);color:#fff;border-radius:22px;padding:20px 20px 18px;box-shadow:0 10px 30px #141f5233;display:flex;flex-direction:column;gap:16px}
+.hl{display:flex;flex-direction:column;gap:2px}.hl .k{font-size:13px;opacity:.8;font-weight:600}.hl b{font-size:clamp(40px,9vw,56px);line-height:1;font-weight:800;letter-spacing:-.02em}.hl .sub{font-size:14px;opacity:.85}.hl .sub em{font-style:normal;color:#ff8fc4;font-weight:800}
+.sbar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#ffffff1a;gap:2px}.sbar i{display:block;height:100%}
+.sleg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 18px}.sleg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 8px;align-items:center;font-size:13.5px}
+.sleg .d{width:12px;height:12px;border-radius:4px}.sleg .n{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sleg .c{font-weight:800;white-space:nowrap}.sleg .v{grid-column:2/-1;font-size:12px;opacity:.7;margin-top:-3px}
+.sleg li.keep .n,.sleg li.keep .c{color:#ff8fc4;opacity:1}
+.spk{margin-top:auto;display:flex;flex-direction:column;gap:6px}.spk .k{font-size:12px;opacity:.75;font-weight:600}.spb{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:center;height:74px}
+.spb div{display:flex;flex-direction:column;align-items:center;height:100%}.spb .u,.spb .w{flex:1;width:100%;display:flex}.spb .u{align-items:flex-end}.spb .w{align-items:flex-start;border-top:1px solid #ffffff33}
+.spb i{display:block;width:100%;border-radius:4px;background:#ff2d95}.spb .w i{background:#ff4d6a}.spb .lb{font-size:10px;opacity:.65;margin-top:3px}.spb .cur i{box-shadow:0 0 0 2px #fff8}
+.minis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}@media(min-width:1000px){.minis{grid-template-columns:minmax(0,1fr)}}
+.mc{background:var(--pan);border:1px solid var(--ln);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px #0000000a}.mc h4{margin:0;font-size:13px;color:var(--mut);font-weight:700;display:flex;justify-content:space-between}
+.pm{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.4em;gap:8px;align-items:center;font-size:13.5px}.pm .t{height:10px;border-radius:99px;background:var(--ln);overflow:hidden}.pm .t i{display:block;height:100%;border-radius:99px}.pm .v{text-align:right;font-weight:800}
+.mb{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.mb b{font-size:28px;line-height:1;font-weight:800}.delta{font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:99px}.delta.up{background:light-dark(#e8eaff,#1c2350);color:light-dark(#141f52,#aab6ff)}.delta.dn{background:light-dark(#fde7eb,#3a0f1a);color:var(--neg)}
+.fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fs div{display:flex;flex-direction:column;gap:2px}.fs b{font-size:20px;font-weight:800;white-space:nowrap}.fs span{font-size:12px;color:var(--mut)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:6px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .bars .r{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;padding:4px 0;font-size:14px}
 .bars .t{height:14px;background:var(--ln);border-radius:4px;overflow:hidden}.bars .t i{display:block;height:100%;background:var(--acc)}.bars.fx .t i{background:var(--fix)}
@@ -79,7 +94,7 @@ section>h2:first-child{font-size:clamp(22px,4vw,28px);margin:2px 0 4px}.foot{dis
 <main>
 <section data-v="overview">
   <h2 id="ovTitle">This year so far</h2>
-  <div class="kpis" id="kpis"></div>
+  <div class="ov" id="kpis"></div>
   <div class="grid2">
     <div class="card"><h3>Money in and out, by month</h3>
       <div class="legend"><span><i style="background:var(--rev)"></i>Revenue</span><span><i style="background:var(--fuelc)"></i>Fuel</span><span><i style="background:var(--fix)"></i>Fixed costs</span><span><i style="background:var(--exp)"></i>Expenses &amp; students</span><span>Net above each month</span></div>
@@ -271,9 +286,18 @@ function totals(){const freight=S.trips.reduce((a,t)=>a+(+t.revenue||0),0),train
   const dg=d.reduce((a,f)=>a+(+f.gal||0),0),ppg=d.reduce((a,f)=>a+(+f.cost||0),0)/(dg||1);return{freight,train,cred,fuelLog,disc,rev,fuel,exp,fixed,stud,net:rev-fuel-exp-fixed-stud,miles,mpg,ppg,dg}}
 
 /* ---------- overview ---------- */
-function renderOverview(){const T=totals();$('#ovTitle').textContent=`${year} so far: ${money(T.net)} after all costs`;
-  const k=[['Net after all costs',money(T.net),'big'],['Revenue',money(T.rev)],['Fuel, after Prime discounts',money(T.fuel)],['Fixed costs',money(T.fixed)],['Expenses',money(T.exp)],['Student wages & taxes',money(T.stud)],['Revenue per mile',T.miles?money(T.freight/T.miles,2):'—'],['All-in cost per mile',T.miles?money((T.fuel+T.exp+T.fixed+T.stud)/T.miles,2):'—'],['Diesel MPG',T.mpg?num(T.mpg,1):'—'],['Avg diesel $/gal',T.dg?money(T.ppg,2):'—']];
-  $('#kpis').innerHTML=k.map(([l,v,c])=>`<div class="kpi ${c||''}"><span class="mut small">${l}</span><b>${v}</b></div>`).join('');
+function renderOverview(){const T=totals(),m=monthly();$('#ovTitle').textContent=`${year} at a glance`;
+  const rev=T.rev||1,c=v=>Math.round(v/rev*100)+'¢',parts=[['Fuel',T.fuel,'#ff4d6a'],['Fixed costs',T.fixed,'#a77dff'],['Expenses',T.exp,'#8f86b3'],['Students',T.stud,'#5b7cff'],['You keep',Math.max(0,T.net),'#ff2d95','keep']];
+  let cm=+today().slice(5,7)-1;if(today().slice(0,4)!==year){cm=11;while(cm>0&&!m[cm].rev&&!m[cm].fuel)cm--}const cur=m[cm],prev=cm?m[cm-1]:null,d=prev?cur.net-prev.net:0;
+  const ms=m.slice(0,cm+1),smx=Math.max(1,...ms.map(x=>Math.abs(x.net))),pos=ms.some(x=>x.net>0)?Math.max(...ms.map(x=>Math.max(0,x.net)))/smx:0,neg=ms.some(x=>x.net<0)?Math.max(...ms.map(x=>Math.max(0,-x.net)))/smx:0,tot=pos+neg||1;
+  const spark=`<div class="spk"><span class="k">Net by month</span><div class="spb" role="img" aria-label="Net by month">${ms.map((x,i)=>`<div class="${i===cm?'cur':''}" title="${MON[i]}: ${money(x.net)}"><span class="u" style="flex:${pos/tot}">${x.net>0?`<i style="height:${x.net/smx/(pos||1)*100}%"></i>`:''}</span><span class="w" style="flex:${neg/tot||0.0001}">${x.net<0?`<i style="height:${-x.net/smx/(neg||1)*100}%"></i>`:''}</span><span class="lb">${MON[i][0]}</span></div>`).join('')}</div></div>`;
+  const mi=T.miles||0,er=mi?T.rev/mi:0,sp=mi?(T.fuel+T.exp+T.fixed+T.stud)/mi:0,kp=er-sp,pmx=Math.max(er,sp,.01);
+  $('#kpis').innerHTML=`<div class="hero"><div class="hl"><span class="k">Net after all costs · ${year}</span><b>${money(T.net)}</b><span class="sub">You kept <em>${c(Math.max(0,T.net))}</em> of every dollar · ${money(T.rev)} earned</span></div>
+  <div class="sbar" role="img" aria-label="Where each dollar went">${parts.map(([n,v,col])=>v>0?`<i style="width:${v/rev*100}%;background:${col}"></i>`:'').join('')}</div>
+  <ul class="sleg" style="margin-top:-4px">${parts.map(([n,v,col,k])=>`<li class="${k||''}"><span class="d" style="background:${col}"></span><span class="n">${n}</span><span class="c">${c(v)}</span><span class="v">${money(v)}</span></li>`).join('')}</ul>${spark}</div>
+  <div class="minis"><div class="mc"><h4><span>Per mile</span><span>${num(mi)} mi</span></h4>${[['Earned',er,'var(--rev)'],['Spent',sp,'var(--fuelc)'],['Kept',kp,'var(--acc)']].map(([l,v,col])=>`<div class="pm"><span>${l}</span><span class="t"><i style="width:${Math.max(0,v)/pmx*100}%;background:${col}"></i></span><span class="v">${mi?money(v,2):'—'}</span></div>`).join('')}</div>
+  <div class="mc"><h4><span>${MON[cm]} so far</span><span>${money(cur.rev)} earned</span></h4><div class="mb"><b class="${cur.net<0?'neg':''}">${money(cur.net)}</b>${prev?`<span class="delta ${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${money(Math.abs(d))} vs ${MON[cm-1]}</span>`:''}</div><span class="small mut">Net after fuel, fixed costs, expenses and students</span></div>
+  <div class="mc"><h4><span>Fuel, after discounts</span><span>${money(T.fuel)}</span></h4><div class="fs"><div><b>${T.mpg?num(T.mpg,1):'—'}</b><span>diesel MPG</span></div><div><b>${T.dg?money(T.ppg,2):'—'}</b><span>avg $/gal</span></div><div><b>${money(T.disc)}</b><span>Prime discounts</span></div></div></div></div>`;
   drawMonthly();drawPrice();
   const cat={};for(const e of S.expenses)cat[e.cat||'Other']=(cat[e.cat||'Other']||0)+(+e.cost||0);const cs=Object.entries(cat).sort((a,b)=>b[1]-a[1]),mx=cs[0]?.[1]||1;
   $('#catBars').innerHTML=cs.length?cs.map(([c,v])=>`<div class="r"><span>${esc(c)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="v">${money(v)}</span></div>`).join(''):'<div class="empty">No expenses yet</div>';
@@ -303,7 +327,7 @@ const dateChip=d=>d?`<span class="ic dt"><small>${MON[+d.slice(5,7)-1]}</small>$
 const lrow=(k,id,ic,t,s,a,s2)=>`<button class="li" data-k="${k}" data-id="${esc(id)}">${ic}<span class="m"><span class="t">${t}</span><span class="s">${s}</span></span><span class="r"><span class="a">${a}</span>${s2?`<span class="s2">${s2}</span>`:''}</span></button>`;
 function grouped(list,lim,sumFn,sumLbl,rowFn){const tot={},cnt={};for(const x of list){const k=(x.date||'').slice(0,7);tot[k]=(tot[k]||0)+sumFn(x);cnt[k]=(cnt[k]||0)+1}let o='',cur;for(const x of list.slice(0,lim)){const k=(x.date||'').slice(0,7);if(k!==cur){if(cur!==undefined)o+='</div>';cur=k;o+=`<div class="lgrp"><div class="lh"><span>${k?MON[+k.slice(5)-1]+' '+k.slice(0,4):'No date'}</span><span>${sumLbl(tot[k])}</span></div>`}o+=rowFn(x)}if(cur!==undefined)o+='</div>';return`<div class="list">${o}</div>`}
 const fuelRow=f=>{const m=mpgOf(f);return lrow('fuel',f.id,`<span class="ic ty ${esc(f.type)}">${f.type==='def'?'DEF':f.type==='reefer'?'R':'D'}</span>`,esc(f.loc||'Fuel stop'),`${fmtD(f.date)} · ${num(f.gal,1)} gal @ ${money(f.ppg,2)}${f.trip?' · #'+esc(f.trip):''}`,money(f.cost,2),m?num(m,1)+(f.type==='def'?' mi/gal':' mpg'):(f.partial&&f.type!=='reefer'?'partial':(TYPES[f.type]||''))) };
-const tripRow=(t,c)=>lrow('trips',t.id,dateChip(t.date),`${esc(t.pickup||'?')} → ${esc(t.delivery||'?')}`,`#${esc(t.trip)}${t.customer?' · '+esc(t.customer):''}${t.actual?' · '+num(t.actual)+' mi':''}`,money(t.revenue),`<span class="${c.net<0?'neg':'pos'}">net ${money(c.net)}</span>${c.rpm?' · '+money(c.rpm,2)+'/mi':''}`);
+const tripRow=(t,c)=>lrow('trips',t.id,dateChip(t.date),`${esc(t.pickup||'?')} → ${esc(t.delivery||'?')}`,`#${esc(t.trip)}${t.actual?' · '+num(t.actual)+' mi':''}${c.rpm?' · '+money(c.rpm,2)+'/mi':''}${t.customer?' · '+esc(t.customer):''}`,money(t.revenue),`<span class="${c.net<0?'neg':'pos'}">net ${money(c.net)}</span>`);
 const expRow=e=>lrow('expenses',e.id,dateChip(e.date),esc(e.desc||'Expense')+(e.student?` <span class="tag est">${esc(stuName(e.student))}</span>`:''),`${esc(e.cat||'Other')}${e.trip?' · #'+esc(e.trip):''}`,money(e.cost,2),'');
 const expRows=r=>grouped(r,99999,e=>+e.cost||0,v=>money(v,2),expRow);
 
