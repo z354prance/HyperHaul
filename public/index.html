@@ -37,7 +37,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}button{cursor:poin
 #themeSeg button[aria-checked=true]{background:var(--ink);color:var(--bg)}
 .tbtn{width:42px;height:42px;flex:none;border-radius:12px;background:#ffffff1f;border:1.5px solid #ffffff55;color:#fff;display:grid;place-items:center;padding:0}.tbtn svg{width:21px;height:21px}.tbtn:hover{background:#ffffff33}
 .add{background:var(--acc);color:#16000b;border:0;border-radius:12px;font-weight:800;padding:10px 18px;min-height:44px;box-shadow:0 4px 14px #ff2d9540}
-.sync{font-size:11.5px;opacity:.7;max-width:1440px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync:empty{display:none}.sync{font-size:12px;opacity:.9;color:#ffd1e6;max-width:1440px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shell{display:flex;max-width:1440px;margin:0 auto}
 .side{display:none}
 main{flex:1;min-width:0;padding:18px max(14px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
@@ -62,7 +62,7 @@ main{flex:1;min-width:0;padding:18px max(14px,env(safe-area-inset-right)) calc(1
   <button class="tbtn" id="themeBtn" type="button" aria-label="Theme"></button>
   <select id="year" aria-label="Year"></select>
   <button class="add" id="addBtn">+ Add</button>
-</div><div class="sync" id="sync">Connecting…</div></header>
+</div><div class="sync" id="sync" role="status"></div></header>
 
 <style>
 section[data-v]{display:none}section[data-v].on{display:block;animation:fade .18s ease-out}@keyframes fade{from{opacity:.4;transform:translateY(4px)}}
@@ -271,7 +271,12 @@ form.f .lines{grid-column:1/-1;display:grid;gap:6px}form.f .ln{display:grid;grid
 .save{min-width:140px}
 .save{background:var(--acc);color:#16000b;border:0;border-radius:10px;font-weight:800;padding:10px 22px;min-height:44px}
 .del{background:none;border:1.5px solid var(--neg);color:var(--neg);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
-.kindpick{padding:16px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.kindpick button{text-align:left;border:1.5px solid var(--ln);background:var(--bg);border-radius:12px;padding:12px 16px;font-weight:800;font-size:18px}
+.addm{padding:16px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.addp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.addp button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;border-radius:18px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.addp button svg{width:30px;height:30px;color:var(--acc)}.addp b{font-size:15px}.addp button:active{transform:scale(.97)}
+.adds .li{min-height:58px}.ic.ai{background:light-dark(#fde7f2,#2a1022);color:var(--acc)}.ic.ai svg{width:22px;height:22px}
+.kswitch{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 2px}.kswitch button{flex:none;border:1.5px solid var(--ln);background:var(--bg);color:var(--mut);border-radius:99px;padding:7px 14px;min-height:38px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.kswitch button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#16000b}
+.kindpick{padding:16px 18px;display:grid;gap:10px}.kindpick button{text-align:left;border:1.5px solid var(--ln);background:var(--bg);border-radius:12px;padding:12px 16px;font-weight:800;font-size:18px}
 .kindpick span{display:block;font-weight:400;font-size:14px;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:none;gap:14px;align-items:center;z-index:9;max-width:92vw}
 .toast.on{display:flex}@media(max-width:899px){.toast{bottom:calc(144px + env(safe-area-inset-bottom))}}.toast button{background:none;border:0;color:var(--acc);font-weight:800;min-height:40px}
@@ -472,12 +477,19 @@ $('#year').addEventListener('change',e=>{year=e.target.value;connect()});
 const dlg=$('#dlg');$('#dClose').onclick=()=>dlg.close();
 const clean=o=>JSON.parse(JSON.stringify(o));
 const lastTrip=()=>[...S.fuel,...S.trips,...S.expenses].filter(r=>r.trip).sort(byDate)[0]?.trip||'';
-$('#addBtn').onclick=()=>{if(!canWrite)return toast('Saving is not available here.');$('#dTitle').textContent='Add an entry';$('#dBody').innerHTML=`<div class="kindpick"><button data-new="fuel">Fuel stop<span>Diesel, reefer or DEF</span></button><button data-new="trips">Trip / load<span>Route, miles and pay</span></button><button data-new="expenses">Expense<span>Lumper, washout, repairs, anything else</span></button><button data-upload="1">Upload Prime statement (PDF)<span>Fills in fixed costs, student pay and fuel discounts</span></button><button data-new="fixed">Settlement week<span>Truck payment, insurance and weekly deductions</span></button><button data-new="studentpay">Student pay<span>Wages and payroll taxes from a settlement</span></button><button data-new="students">Student<span>Someone new you're training</span></button></div>`;dlg.showModal()};
+const svgOf=v=>$(`#tabs a[href="#${v}"] svg`)?.outerHTML||'';
+const UPL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M12 18v-7M9 14l3-3 3 3"/></svg>';
+function addMenu(){if(!canWrite)return toast('Saving is not available here.');$('#dTitle').textContent='Add';
+  $('#dBody').innerHTML=`<div class="addm"><div class="addp"><button data-new="fuel">${svgOf('fuel')}<b>Fuel</b></button><button data-new="trips">${svgOf('trips')}<b>Trip</b></button><button data-new="expenses">${svgOf('expenses')}<b>Expense</b></button></div>
+  <div class="list adds"><button class="li" data-upload="1"><span class="ic ai">${UPL}</span><span class="m"><span class="t">Upload Prime statement</span><span class="s">PDF · fills in the week for you</span></span></button><button class="li" data-new="fixed"><span class="ic ai">${svgOf('fixed')}</span><span class="m"><span class="t">Settlement week</span><span class="s">Fixed costs from your template</span></span></button><button class="li" data-new="studentpay"><span class="ic ai">${svgOf('students')}</span><span class="m"><span class="t">Student pay</span><span class="s">Wages and payroll taxes</span></span></button><button class="li" data-new="students"><span class="ic ai">${svgOf('students')}</span><span class="m"><span class="t">New student</span><span class="s">Someone you're training</span></span></button></div></div>`;
+  if(!dlg.open)dlg.showModal()}
+$('#addBtn').onclick=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'overview';if(['fuel','trips','expenses'].includes(v))openForm(v,null);else addMenu()};
 $('#dBody').addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b)openForm(b.dataset.new,null);if(e.target.closest('[data-upload]'))uploadPrime()});
 const fld=(n,l,v,t='text',x='')=>`<label class="${x.includes('w')?'w':''}">${l}<input name="${n}" type="${t}" value="${esc(v??'')}" ${t==='number'?'step="any" inputmode="decimal"':''} ${x.includes('r')?'required':''}></label>`;
 const stuSel=(v,req)=>`<label>Student<select name="student" ${req?'required':''}>${req?'':'<option value="">— none —</option>'}${[...S.students].sort((a,b)=>(b.start||'').localeCompare(a.start||'')).map(s=>`<option value="${esc(s.id)}" ${s.id===v?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`;
 function openForm(kind,rec){if(!canWrite&&!rec)return toast('Saving is not available here.');if(kind==='studentpay'&&!S.students.length&&!rec){toast('Add a student first.');return openForm('students',null)}
   const r=rec||{date:today(),trip:lastTrip(),type:'diesel',student:[...S.students].sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0]?.id,start:today()},isNew=!rec;$('#dTitle').textContent=(isNew?'Add ':'Edit ')+KIND[kind];let h='';
+  const ksw=isNew&&['fuel','trips','expenses'].includes(kind)?`<div class="kswitch" role="group" aria-label="Entry type">${[['fuel','Fuel'],['trips','Trip'],['expenses','Expense']].map(([k,l])=>`<button type="button" data-sw="${k}" aria-pressed="${k===kind}">${l}</button>`).join('')}<button type="button" data-sw="more" aria-pressed="false">More…</button></div>`:'';
   if(kind==='fuel')h=`<div class="w seg" id="seg">${Object.entries(TYPES).map(([k,v])=>`<button type="button" data-ty="${k}" aria-pressed="${r.type===k}">${v}</button>`).join('')}</div>${fld('date','Date',r.date,'date','r')}${fld('trip','Trip #',r.trip)}${fld('loc','Location',r.loc,'text','w')}${fld('gal','Gallons',r.gal,'number','r')}${fld('cost','Total cost ($)',r.cost,'number','r')}${fld('ppg','Price per gallon',r.ppg,'number')}${fld('odo','Odometer',r.odo,'number')}${fld('miles','Miles since last fill',r.miles,'number')}<label class="cb"><input type="checkbox" name="partial" ${r.partial?'checked':''}>Partial fill (skip MPG)</label><div class="calc" id="calc"></div>`;
   if(kind==='trips')h=`${fld('trip','Trip #',r.trip,'text','r')}${fld('date','Start date',r.date,'date','r')}${fld('pickup','Pickup',r.pickup)}${fld('delivery','Delivery',r.delivery)}${fld('customer','Customer',r.customer)}${fld('trailer','Trailer',r.trailer)}${fld('dispatch','Dispatch miles',r.dispatch,'number')}${fld('actual','Actual miles',r.actual,'number')}${fld('deadhead','Deadhead miles',r.deadhead,'number')}${fld('lineHaul','Line haul ($)',r.lineHaul,'number')}${fld('fsc','Fuel surcharge ($)',r.fsc,'number')}${fld('revenue','Total revenue ($)',r.revenue,'number')}${fld('fuelCost','Fuel cost override ($)',r.fuelCost,'number','w')}<div class="calc" id="calc"></div>`;
   if(kind==='expenses')h=`${fld('date','Date',r.date,'date','r')}${fld('cost','Cost ($)',r.cost,'number','r')}${fld('desc','Description',r.desc,'text','wr')}<label>Category<select name="cat">${CATS.map(c=>`<option ${c===(r.cat||'Other')?'selected':''}>${esc(c)}</option>`).join('')}</select></label>${fld('trip','Trip #',r.trip)}${S.students.length?stuSel(rec?r.student:'',false):''}`;
@@ -485,7 +497,7 @@ function openForm(kind,rec){if(!canWrite&&!rec)return toast('Saving is not avail
   if(kind==='students')h=`${fld('name','Name',r.name,'text','wr')}${fld('start','Start date',r.start,'date')}${fld('end','End date (blank if still training)',r.end,'date')}${fld('notes','Notes',r.notes,'text','w')}`;
   if(kind==='studentpay')h=`${fld('date','Week ending (settlement date)',r.date,'date','r')}${stuSel(r.student,true)}${fld('wages','Wages paid ($)',r.wages,'number')}${fld('taxes','FICA / FUTA / SUTA ($)',r.taxes,'number')}${fld('workComp','Work comp ($)',r.workComp,'number')}${fld('other','Other (payroll fee, wellness) ($)',r.other,'number')}${fld('trainingPay','Training pay you received ($)',r.trainingPay,'number')}${fld('note','Note',r.note)}<div class="calc" id="calc"></div>`;
   h+=`<div class="acts">${isNew?'<span></span>':'<button type="button" class="del" id="delBtn">Delete</button>'}<button class="save">${isNew?'Save':'Save changes'}</button></div>`;
-  $('#dBody').innerHTML=`<form class="f" id="frm">${h}</form>`;if(!dlg.open)dlg.showModal();const fm=$('#frm');let type=r.type||'diesel',milesTouched=!isNew&&r.miles!=null;
+  $('#dBody').innerHTML=`<form class="f" id="frm">${ksw}${h}</form>`;$('#frm .kswitch')?.addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;if(b.dataset.sw==='more')addMenu();else if(b.dataset.sw!==kind)openForm(b.dataset.sw,null)});if(!dlg.open)dlg.showModal();const fm=$('#frm');let type=r.type||'diesel',milesTouched=!isNew&&r.miles!=null;
   const v=n=>fm.elements[n]?.value,nv=n=>{const x=v(n);return x===''||x==null?null:+x};
   function calc(){if(kind==='fuel'){const c=nv('cost'),g=nv('gal'),o=nv('odo');if(o&&!milesTouched&&type!=='reefer'){const p=S.fuel.filter(f=>f.type===type&&f.odo&&+f.odo<o&&f.id!==r.id).sort((a,b)=>b.odo-a.odo)[0];fm.elements.miles.value=p?o-p.odo:''}
       const m=nv('miles'),ppg=nv('ppg')??(c&&g?c/g:null);$('#calc').innerHTML=`Price/gal <b>${money(ppg,3)}</b>${type!=='reefer'&&m&&g&&!fm.elements.partial.checked?` · MPG <b>${num(m/g,1)}</b>`:''}`}
@@ -643,7 +655,7 @@ async function connect(){subs.forEach(u=>u());subs=[];for(const k of['fuel','tri
   db=await claude.use('db');const user=await claude.use('user');if(!db){$('#sync').textContent='Sign in to claude.ai to load your ledger.';$('#addBtn').disabled=true;return}
   try{const w=user?await user.can('data.write'):null;canWrite=w!==false}catch(e){canWrite=true}
   let pending=11;const timer=setTimeout(()=>{$('#sync').textContent='Still loading — your data may be out of date.'},10000);
-  const done=snap=>{if(!snap.metadata.fromCache&&--pending<=0){clearTimeout(timer);$('#sync').textContent=`Synced · ${S.fuel.length} fuel · ${S.trips.length} trips · ${S.expenses.length} expenses · ${S.fixed.length} settlement weeks · ${S.students.length} students`}};
+  const done=snap=>{if(!snap.metadata.fromCache&&--pending<=0){clearTimeout(timer);$('#sync').textContent=''}};
   const err=e=>{clearTimeout(timer);$('#sync').textContent='Could not reach your saved data.'};
   let rq;const rer=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(renderAll)};
   for(const k of['fuel','trips','expenses','fixed','students','studentpay'])subs.push(db.collection(`years/${year}/${k}`).onSnapshot(s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));rer();done(s)},err));
