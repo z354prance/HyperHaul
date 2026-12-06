@@ -640,7 +640,7 @@ const PRIME_SKIP=new Set(['UF','UE','RF','TW','WI','UW','EF','PB']);/* fuel, was
 const NUM=/^-?[\d,]*\.\d\d[-+]?$/,val=t=>{const neg=/-$/.test(t)||t.startsWith('-');const v=parseFloat(t.replace(/[-+,]/g,''));return neg?-v:v};
 function parsePrime(lines){
   const txt=lines.join('\n'),R={date:null,fixed:[],fuelDiscount:0,credits:[],trips:{},student:null,warnings:[]};
-  const dm=txt.match(/SETTLEMENTS DATE:\s*(\d\d)\/(\d\d)\/(\d\d)/);if(dm)R.date=`20${dm[1]}-${dm[2]}-${dm[3]}`;else R.warnings.push('No settlement date found — is this a Prime settlement statement?');
+  const dm=txt.match(/SETTLEMENTS DATE:\s*(\d\d)\/(\d\d)\/(\d\d)/)||txt.match(/WEEK ENDING\s*(\d\d)\/(\d\d)\/(\d\d)/)||txt.match(/PAYROLL ENDING\s*(\d\d)\/(\d\d)\/(\d\d)/);if(dm)R.date=`20${dm[1]}-${dm[2]}-${dm[3]}`;else R.warnings.push('No settlement date found — is this a Prime settlement statement?');
   let sec='';const fx={},extra=[],cred={};const wage={wages:0,taxes:0,workComp:0,other:0,code:''};const sum={rev:0,ded:0,wage:0,reimb:0};const addFx=(n,g,a)=>{fx[n+'|'+g]=(fx[n+'|'+g]||0)+a};
   for(const raw of lines){const l=raw.trim();
     if(/REVENUE SECTION/.test(l)){sec='rev';continue}if(/REIMBURSEMENT SECTION/.test(l)){sec='reimb';continue}if(/DEDUCTION SECTION/.test(l)){sec='ded';continue}if(/WAGE EXPENSE/.test(l)){sec='wage';continue}if(/^\s*ACCOUNTS\s*$|OPERATING STATEMENT|SETTLEMENT RECAP/.test(l)){sec='';continue}
@@ -662,6 +662,7 @@ function parsePrime(lines){
     if(sec==='reimb'){const nums=[];while(toks.length&&NUM.test(toks[toks.length-1]))nums.unshift(toks.pop());if(!nums.length)continue;const amt=val(nums[nums.length>=2?1:0]),desc=toks.join(' ');sum.reimb+=amt;if(!amt)continue;
       if(code==='EF'||code==='NT'||code==='NU')continue;/* emergency-fund withdrawals and tire-reserve offsets */
       if(/FUEL DISC/.test(desc)){R.fuelDiscount+=amt;continue}
+      if(/^(DF|DU|WC|WD|2S)$/.test(code)&&/REIMB/i.test(desc)){cred['Student pay reimbursed']=(cred['Student pay reimbursed']||0)+amt;continue}
       if(code==='SF'||code==='SR'){addFx('Fuel tax refunds','Permits & road taxes',-amt);continue}
       if(PRIME_REPAIR.has(code)||code==='AW'){extra.push({name:'Prime shop repair reimbursed',group:'Repairs (Prime shop)',amt:-amt});continue}
       if(PRIME_FIXED[code]){const[n,g]=PRIME_FIXED[code];addFx(n+' refund',g,-amt);continue}
