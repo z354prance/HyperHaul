@@ -661,6 +661,7 @@ function parsePrime(lines){
       const [name,group]=PRIME_FIXED[code]||[desc.replace(/\s+A\d{6}$/,'')||code,'Other fixed'];addFx(name,group,amt)}
     if(sec==='reimb'){const nums=[];while(toks.length&&NUM.test(toks[toks.length-1]))nums.unshift(toks.pop());if(!nums.length)continue;const amt=val(nums[nums.length>=2?1:0]),desc=toks.join(' ');sum.reimb+=amt;if(!amt)continue;
       if(code==='EF'||code==='NT'||code==='NU')continue;/* emergency-fund withdrawals and tire-reserve offsets */
+      if(/FUEL DISC/.test(desc)){R.fuelDiscount+=amt;continue}
       if(code==='SF'||code==='SR'){addFx('Fuel tax refunds','Permits & road taxes',-amt);continue}
       if(PRIME_REPAIR.has(code)||code==='AW'){extra.push({name:'Prime shop repair reimbursed',group:'Repairs (Prime shop)',amt:-amt});continue}
       if(PRIME_FIXED[code]){const[n,g]=PRIME_FIXED[code];addFx(n+' refund',g,-amt);continue}
