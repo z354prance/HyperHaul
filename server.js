@@ -9,14 +9,19 @@ const { DatabaseSync } = require('node:sqlite');
 
 const PORT = +process.env.PORT || 8080;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
-const PASSWORD = process.env.APP_PASSWORD || '';
+const INITIAL_PASSWORD = process.env.APP_PASSWORD || '';        // used only until a password is set in Settings
+const RESET_PASSWORD = process.env.APP_PASSWORD_RESET || '';    // forgot it? set this, restart, sign in, then remove it
 const PUBLIC = path.join(__dirname, 'public');
+const SESSION_DAYS = 90;
+const COOKIE = 'hh_session';
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const db = new DatabaseSync(path.join(DATA_DIR, 'ledger.db'));
 db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS docs(path TEXT PRIMARY KEY, coll TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, updated INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS docs_coll ON docs(coll);`);
+CREATE INDEX IF NOT EXISTS docs_coll ON docs(coll);
+CREATE TABLE IF NOT EXISTS auth(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, created INTEGER NOT NULL, expires INTEGER NOT NULL, agent TEXT);`);
 
 const SEG = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
 function split(p, wantDoc) {
@@ -34,9 +39,19 @@ const q = {
   del: db.prepare('DELETE FROM docs WHERE path=?'),
   count: db.prepare('SELECT COUNT(*) AS n FROM docs'),
   all: db.prepare('SELECT path, data FROM docs ORDER BY path'),
+  authGet: db.prepare('SELECT value FROM auth WHERE key=?'),
+  authSet: db.prepare('INSERT INTO auth(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value'),
+  authDel: db.prepare('DELETE FROM auth WHERE key=?'),
+  sesGet: db.prepare('SELECT token, expires FROM sessions WHERE token=?'),
+  sesAdd: db.prepare('INSERT INTO sessions(token,created,expires,agent) VALUES(?,?,?,?)'),
+  sesTouch: db.prepare('UPDATE sessions SET expires=? WHERE token=?'),
+  sesDel: db.prepare('DELETE FROM sessions WHERE token=?'),
+  sesDelOthers: db.prepare('DELETE FROM sessions WHERE token<>?'),
+  sesDelAll: db.prepare('DELETE FROM sessions'),
+  sesPurge: db.prepare('DELETE FROM sessions WHERE expires<?'),
 };
 
-// First start: load the bundled seed (your imported 2026 records).
+// First start: load the seed (your starting records) if one is present.
 if (q.count.get().n === 0) {
   const seedFile = [path.join(DATA_DIR, 'seed.json'), path.join(__dirname, 'seed.json')].find(f => fs.existsSync(f)) || '';
   if (seedFile) {
@@ -48,60 +63,121 @@ if (q.count.get().n === 0) {
   }
 }
 
-// Live updates: Server-Sent Events tell open pages which path changed.
+/* ---------- password & sessions ---------- */
+function hashPw(pw) { const salt = crypto.randomBytes(16); const h = crypto.scryptSync(pw, salt, 64, { N: 16384, r: 8, p: 1 }); return `scrypt$${salt.toString('hex')}$${h.toString('hex')}`; }
+function checkPw(pw, stored) {
+  const [alg, s, h] = String(stored).split('$'); if (alg !== 'scrypt' || !s || !h) return false;
+  const want = Buffer.from(h, 'hex'), got = crypto.scryptSync(String(pw), Buffer.from(s, 'hex'), want.length, { N: 16384, r: 8, p: 1 });
+  return crypto.timingSafeEqual(want, got);
+}
+const pwHash = () => q.authGet.get('password')?.value || '';
+function setPw(pw) { if (pw) q.authSet.run('password', hashPw(pw)); else q.authDel.run('password'); }
+if (RESET_PASSWORD) { setPw(RESET_PASSWORD); q.sesDelAll.run(); console.log('Password reset from APP_PASSWORD_RESET. Remove that setting and restart.'); }
+else if (!pwHash() && INITIAL_PASSWORD && !q.authGet.get('password_cleared')) { setPw(INITIAL_PASSWORD); console.log('Password set from APP_PASSWORD.'); }
+
+const cookies = req => Object.fromEntries((req.headers.cookie || '').split(';').map(c => c.trim().split('=')).filter(x => x[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]));
+const isHttps = req => req.socket.encrypted || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+function sessionOf(req) {
+  const t = cookies(req)[COOKIE]; if (!t || !/^[a-f0-9]{64}$/.test(t)) return null;
+  const s = q.sesGet.get(t); if (!s || s.expires < Date.now()) return null;
+  if (s.expires - Date.now() < (SESSION_DAYS - 1) * 864e5) q.sesTouch.run(Date.now() + SESSION_DAYS * 864e5, t); // rolling
+  return t;
+}
+function newSession(req, res) {
+  const t = crypto.randomBytes(32).toString('hex');
+  q.sesAdd.run(t, Date.now(), Date.now() + SESSION_DAYS * 864e5, String(req.headers['user-agent'] || '').slice(0, 200));
+  res.setHeader('Set-Cookie', `${COOKIE}=${t}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${isHttps(req) ? '; Secure' : ''}`);
+  return t;
+}
+const clearCookie = (req, res) => res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${isHttps(req) ? '; Secure' : ''}`);
+setInterval(() => q.sesPurge.run(Date.now()), 6 * 3600e3).unref();
+
+// Slow down guessing: 8 wrong passwords per address per 15 minutes.
+const fails = new Map();
+const ipOf = req => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '?';
+function limited(ip) { const f = fails.get(ip); return f && f.n >= 8 && Date.now() - f.t < 15 * 60e3; }
+function failed(ip) { const f = fails.get(ip); if (!f || Date.now() - f.t > 15 * 60e3) fails.set(ip, { n: 1, t: Date.now() }); else f.n++; }
+
+/* ---------- live updates ---------- */
 const clients = new Set();
 function broadcast(p) { const msg = `data: ${JSON.stringify({ path: p })}\n\n`; for (const c of clients) c.write(msg); }
-setInterval(() => { for (const c of clients) c.write(': ping\n\n'); }, 25000);
+setInterval(() => { for (const c of clients) c.write(': ping\n\n'); }, 25000).unref();
 
-function authed(req) {
-  if (!PASSWORD) return true;
-  const h = req.headers.authorization || '';
-  if (!h.startsWith('Basic ')) return false;
-  const pass = Buffer.from(h.slice(6), 'base64').toString().split(':').slice(1).join(':');
-  const a = Buffer.from(pass), b = Buffer.from(PASSWORD);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
 function send(res, code, body, type = 'application/json') {
-  res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+  res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' });
   res.end(type === 'application/json' ? JSON.stringify(body) : body);
 }
 function readBody(req) {
   return new Promise((ok, bad) => { let n = 0; const c = []; req.on('data', d => { n += d.length; if (n > 300000) { bad(new Error('too large')); req.destroy(); } else c.push(d); }); req.on('end', () => ok(Buffer.concat(c).toString())); req.on('error', bad); });
 }
+const readJSON = async req => { try { return JSON.parse(await readBody(req) || '{}'); } catch { return {}; } };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const OPEN_FILES = new Set(['/login.html', '/icon.svg', '/icon.png', '/manifest.webmanifest']);
 
 http.createServer(async (req, res) => {
   try {
-    if (!authed(req)) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Hyperhaul"' }); return res.end('Password required'); }
     const url = new URL(req.url, 'http://x');
-    const p = url.searchParams.get('p');
-    if (url.pathname === '/api/health') return send(res, 200, { ok: true, records: q.count.get().n });
-    if (url.pathname === '/api/events') {
+    const p = url.searchParams.get('p'), route = url.pathname;
+    const needPw = !!pwHash(), ses = needPw ? sessionOf(req) : null, ok = !needPw || !!ses;
+    // Only same-origin pages may change data (blocks cross-site form posts).
+    if (req.method !== 'GET' && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) return send(res, 403, { error: 'cross-origin' });
+
+    /* public routes */
+    if (route === '/api/health') return send(res, 200, { ok: true });
+    if (route === '/api/auth') return send(res, 200, { required: needPw, signedIn: ok });
+    if (route === '/api/login' && req.method === 'POST') {
+      const ip = ipOf(req);
+      if (limited(ip)) return send(res, 429, { error: 'Too many tries. Wait 15 minutes and try again.' });
+      const { password } = await readJSON(req);
+      if (!needPw) { return send(res, 200, { ok: true }); }
+      if (!password || !checkPw(password, pwHash())) { failed(ip); await new Promise(r => setTimeout(r, 600)); return send(res, 401, { error: 'That password isn\'t right.' }); }
+      fails.delete(ip); newSession(req, res); return send(res, 200, { ok: true });
+    }
+    if (route === '/api/logout' && req.method === 'POST') { if (ses) q.sesDel.run(ses); clearCookie(req, res); return send(res, 200, { ok: true }); }
+    if (req.method === 'GET' && OPEN_FILES.has(route)) return send(res, 200, fs.readFileSync(path.join(PUBLIC, route)), TYPES[path.extname(route)]);
+
+    /* everything else needs a session when a password is set */
+    if (!ok) {
+      if (route.startsWith('/api/')) return send(res, 401, { error: 'signed out' });
+      res.writeHead(302, { Location: '/login.html', 'Cache-Control': 'no-store' }); return res.end();
+    }
+    if (route === '/api/password' && req.method === 'POST') {
+      const { current, next } = await readJSON(req);
+      if (needPw && !checkPw(current || '', pwHash())) { failed(ipOf(req)); return send(res, 401, { error: 'Your current password isn\'t right.' }); }
+      if (next && String(next).length < 6) return send(res, 400, { error: 'Use at least 6 characters.' });
+      setPw(next || '');
+      if (next) { q.authDel.run('password_cleared'); q.sesDelAll.run(); newSession(req, res); }
+      else { q.authSet.run('password_cleared', '1'); q.sesDelAll.run(); clearCookie(req, res); }
+      return send(res, 200, { ok: true, required: !!next });
+    }
+    if (route === '/api/logout-others' && req.method === 'POST') { if (ses) q.sesDelOthers.run(ses); return send(res, 200, { ok: true }); }
+    if (route === '/api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
       res.write(': hi\n\n'); clients.add(res); req.on('close', () => clients.delete(res)); return;
     }
-    if (url.pathname === '/api/collection' && req.method === 'GET') {
+    if (route === '/api/collection' && req.method === 'GET') {
       if (!split(p, false)) return send(res, 400, { error: 'bad path' });
       return send(res, 200, q.list.all(p).map(r => ({ id: r.id, data: JSON.parse(r.data) })));
     }
-    if (url.pathname === '/api/doc') {
+    if (route === '/api/doc') {
       const s = split(p, true); if (!s) return send(res, 400, { error: 'bad path' });
       if (req.method === 'GET') { const r = q.get.get(p); return send(res, 200, r ? { exists: true, data: JSON.parse(r.data) } : { exists: false }); }
       if (req.method === 'PUT') {
-        const data = JSON.parse(await readBody(req));
+        const data = await readJSON(req);
         if (!data || typeof data !== 'object' || Array.isArray(data)) return send(res, 400, { error: 'body must be an object' });
         q.put.run(p, s.coll, s.id, JSON.stringify(data), Date.now()); broadcast(p); return send(res, 200, { ok: true });
       }
       if (req.method === 'DELETE') { q.del.run(p); broadcast(p); return send(res, 200, { ok: true }); }
     }
-    if (url.pathname === '/api/backup') {
+    if (route === '/api/backup') {
       const out = {}; for (const r of q.all.all()) out[r.path] = JSON.parse(r.data);
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="hyperhaul-backup-${new Date().toISOString().slice(0, 10)}.json"` });
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="hyperhaul-backup-${new Date().toISOString().slice(0, 10)}.json"` });
       return res.end(JSON.stringify(out, null, 1));
     }
     if (req.method !== 'GET') return send(res, 405, { error: 'method' });
-    let f = path.normalize(path.join(PUBLIC, url.pathname === '/' ? 'index.html' : url.pathname));
-    if (!f.startsWith(PUBLIC) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(PUBLIC, 'index.html');
+    if (route === '/login.html') { res.writeHead(302, { Location: '/' }); return res.end(); }
+    let f = path.normalize(path.join(PUBLIC, route === '/' ? 'index.html' : route));
+    if (!f.startsWith(PUBLIC + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(PUBLIC, 'index.html');
     send(res, 200, fs.readFileSync(f), TYPES[path.extname(f)] || 'application/octet-stream');
   } catch (e) { console.error(e); send(res, 500, { error: 'server error' }); }
-}).listen(PORT, () => console.log(`Hyperhaul on http://localhost:${PORT}${PASSWORD ? ' (password on)' : ''}`));
+}).listen(PORT, () => console.log(`Hyperhaul on http://localhost:${PORT}${pwHash() ? ' (password on)' : ' (no password set)'}`));

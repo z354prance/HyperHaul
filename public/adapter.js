@@ -17,6 +17,7 @@
   const snapDoc = (id, data) => ({ id, exists: data !== undefined, data: () => data, metadata: meta });
   async function api(url, opt) {
     const r = await fetch(url, opt);
+    if (r.status === 401) { location.href = '/login.html'; throw { code: 'revoked', message: 'signed out' }; }
     if (!r.ok) throw { code: r.status === 400 ? 'invalid_argument' : 'unavailable', message: 'HTTP ' + r.status };
     return r.json();
   }

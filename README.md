@@ -13,14 +13,14 @@ Without one, the app starts empty.
 
 You need Docker Desktop on Windows or Mac, or Docker on Linux.
 
-1. Open `docker-compose.yml` and change `APP_PASSWORD` from `change-me` to your own password.
+1. Open `docker-compose.yml` and set `APP_PASSWORD` to a starting password. You can change it later in **Settings**.
 2. In this folder, run:
 
    ```
    docker compose up -d --build
    ```
 
-3. Open http://localhost:8080 and sign in with any username and your password.
+3. Open http://localhost:8080 and sign in with that password.
 
 To use it from your phone, open `http://<your computer's IP>:8080`. Then use "Add to Home Screen" to get an app icon.
 
@@ -37,7 +37,7 @@ The container image is built automatically by GitHub Actions and published as `g
    ```
 
 2. (Optional) Copy your `seed.json` to `/mnt/user/appdata/hyperhaul/` to start with your existing records.
-3. Go to **Docker → Add Container** and choose **hyperhaul** from the **Template** list (under User templates). Set a **Password**, then click **Apply**.
+3. Go to **Docker → Add Container** and choose **hyperhaul** from the **Template** list (under User templates). Set a **Starting password**, then click **Apply**.
 4. Open `http://<unraid-ip>:8080`.
 
 The app runs as `nobody:users` (99:100), like other Unraid containers. Your database is at `/mnt/user/appdata/hyperhaul/ledger.db`.
@@ -70,20 +70,28 @@ The PDF reader (pdf.js) is bundled, so uploads work without internet access.
 The **Reports** tab has eight reports: profit & loss, trip profitability, revenue by customer, fuel by month & state, expense detail, fixed costs, students & training, and a tax worksheet.
 Each one can cover the full year, a quarter, a month or a custom date range. You can download a report as a CSV or as a printable page, or use **Print** to save it as a PDF.
 
+## Signing in
+
+Hyperhaul has its own sign-in screen. Each device stays signed in for 90 days.
+
+- `APP_PASSWORD` is only the **starting** password. Once you change it in **Settings → Sign-in & password**, that new password is the one that counts. The stored copy is hashed with scrypt.
+- In Settings you can also **Sign out**, **Sign out other devices**, or turn the password off.
+- After 8 wrong passwords, that device has to wait 15 minutes.
+- **Forgot it?** Add `APP_PASSWORD_RESET=newpassword` to the container, restart, and sign in with it. Then remove that setting and restart again.
+
+Use HTTPS (Tailscale, a Cloudflare Tunnel, or a reverse proxy) before you open Hyperhaul to the internet.
+
 ## Backups
 
-- In the app, **Full backup (JSON)** at the bottom of every page downloads everything.
+- In the app, **Settings → Data → Full backup (JSON)** downloads everything.
 - The database itself is `/data/ledger.db` inside the container. To copy it out, run `docker cp hyperhaul:/data/ledger.db .`
-
-## Reaching it away from home
-
-Leave the password on. Put it behind something that provides HTTPS before you open it to the internet, for example Tailscale, a Cloudflare Tunnel, or a reverse proxy like Caddy. The built-in password uses HTTP Basic auth, which is only safe over HTTPS.
 
 ## Settings
 
 | Variable | Default | What it does |
 |---|---|---|
-| `APP_PASSWORD` | (none) | Password for the whole app. If it's empty, there's no password. |
+| `APP_PASSWORD` | (none) | Starting password, used until you set one in Settings. |
+| `APP_PASSWORD_RESET` | (none) | Recovery: replaces the stored password at startup. Remove it after you sign in. |
 | `PORT` | 8080 | Port inside the container |
 | `DATA_DIR` | /data | Where `ledger.db` is stored |
 

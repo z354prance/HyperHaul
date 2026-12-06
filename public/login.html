@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141f52">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hyperhaul">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon.png">
+<title>Sign in · Hyperhaul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:16px/1.5 Overpass,system-ui,sans-serif;color:#ecebf3;background:radial-gradient(120% 90% at 85% 0%,#2a1a6e 0%,#141f52 40%,#09090e 100%) fixed;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff9,transparent),radial-gradient(1.2px 1.2px at 78% 12%,#fff8,transparent),radial-gradient(1.6px 1.6px at 30% 72%,#fff7,transparent),radial-gradient(1.2px 1.2px at 88% 64%,#fff8,transparent),radial-gradient(1px 1px at 55% 40%,#fff6,transparent),radial-gradient(1.3px 1.3px at 8% 88%,#fff7,transparent),radial-gradient(1.1px 1.1px at 64% 86%,#fff6,transparent)}
+main{position:relative;width:min(400px,100%);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+img{width:132px;height:132px;filter:drop-shadow(0 10px 30px #ff2d9555)}
+h1{margin:0;font-family:Audiowide,Overpass,sans-serif;font-weight:400;font-size:38px;letter-spacing:.02em;line-height:1}
+.sub{margin:-8px 0 4px;color:#c9c7e0;font-size:15px}
+form{width:100%;background:#ffffff0f;border:1px solid #ffffff22;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 20px 50px #0007}
+label{text-align:left;font-size:13px;font-weight:700;color:#c9c7e0;display:flex;flex-direction:column;gap:6px}
+.pw{position:relative}
+input{width:100%;font:inherit;font-size:18px;color:#fff;background:#0b0b12cc;border:1.5px solid #ffffff33;border-radius:14px;padding:14px 56px 14px 16px;min-height:54px;outline:none}
+input:focus{border-color:#ff2d95;box-shadow:0 0 0 3px #ff2d9540}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:#c9c7e0;border-radius:10px;display:grid;place-items:center;cursor:pointer}
+.eye svg{width:22px;height:22px}
+button.go{font:inherit;font-weight:800;font-size:17px;color:#16000b;background:#ff2d95;border:0;border-radius:14px;min-height:54px;cursor:pointer;box-shadow:0 8px 24px #ff2d9560}
+button.go:disabled{opacity:.6}
+.err{min-height:1.4em;margin:-4px 0 0;color:#ff8fa3;font-size:14px;font-weight:700}
+.foot{font-size:12.5px;color:#9d9ab2;max-width:320px}
+:focus-visible{outline:3px solid #ff2d95;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<main>
+  <img src="/icon.svg" alt="Spaceballs the Truck LLC badge">
+  <h1>Hyperhaul</h1>
+  <p class="sub">Sign in to your ledger</p>
+  <form id="f" novalidate>
+    <label for="pw">Password
+      <span class="pw"><input id="pw" name="password" type="password" autocomplete="current-password" autofocus required>
+      <button class="eye" type="button" id="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
+    </label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" id="go">Sign in</button>
+  </form>
+  <p class="foot">You'll stay signed in on this device for 90 days. Change your password in Settings.</p>
+</main>
+<script>
+{
+const f=document.getElementById('f'),pw=document.getElementById('pw'),err=document.getElementById('err'),go=document.getElementById('go'),eye=document.getElementById('eye');
+fetch('/api/auth').then(r=>r.json()).then(a=>{if(!a.required||a.signedIn)location.replace('/')}).catch(()=>{});
+eye.onclick=()=>{const show=pw.type==='password';pw.type=show?'text':'password';eye.setAttribute('aria-pressed',show);eye.setAttribute('aria-label',show?'Hide password':'Show password');pw.focus()};
+f.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';if(!pw.value){err.textContent='Enter your password.';return}
+  go.disabled=true;go.textContent='Signing in…';
+  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw.value})});const j=await r.json().catch(()=>({}));
+    if(r.ok){location.replace('/');return}err.textContent=j.error||'Could not sign in.';pw.select()}
+  catch(x){err.textContent='Can\'t reach Hyperhaul. Check your connection.'}
+  go.disabled=false;go.textContent='Sign in'});
+}
+</script>
+</body>
+</html>
