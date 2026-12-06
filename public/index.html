@@ -25,17 +25,17 @@ button,input,select{font:inherit;font-size:16px;color:inherit}button{cursor:poin
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <style>
-.top{position:sticky;top:0;z-index:8;--plaid:repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,transparent 0 7px,rgba(255,45,149,.6) 7px 9px,transparent 9px 20px,rgba(8,8,14,.55) 20px 38px,transparent 38px 47px,rgba(200,16,46,.55) 47px 51px,transparent 51px 64px),repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,45,149,.6) 7px 9px,transparent 9px 20px,rgba(8,8,14,.55) 20px 38px,transparent 38px 47px,rgba(200,16,46,.55) 47px 51px,transparent 51px 64px),repeating-linear-gradient(90deg,rgba(91,33,182,.5) 0 16px,transparent 16px 64px),repeating-linear-gradient(0deg,rgba(91,33,182,.5) 0 16px,transparent 16px 64px),#141f52;background:linear-gradient(100deg,rgba(9,9,15,.82) 0%,rgba(9,9,15,.45) 48%,rgba(9,9,15,.2) 100%),var(--plaid);color:#fff;border-bottom:3px solid var(--acc);padding-top:env(safe-area-inset-top)}
+.top{position:sticky;top:0;z-index:8;background:linear-gradient(100deg,#0b0b12 10%,var(--sign) 75%);color:#fff;border-bottom:3px solid var(--acc);padding-top:env(safe-area-inset-top)}
 .topin{display:flex;align-items:center;gap:12px;max-width:1440px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
 .brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;flex:1;min-width:0}
 .brand .badge{width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 6px #0008)}
 .bt{display:flex;flex-direction:column;min-width:0;line-height:1.15}.bt #coLine{font-size:12px;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bt b{font-family:Audiowide,Overpass,sans-serif;font-weight:400;font-size:24px;letter-spacing:.02em}
-.top select{background:#0c0c16b3;border:1.5px solid #ffffff55;border-radius:10px;color:#fff;padding:6px 8px;min-height:40px;font-weight:700}
+.top select{background:#ffffff1f;border:1.5px solid #ffffff55;border-radius:10px;color:#fff;padding:6px 8px;min-height:40px;font-weight:700}
 .top select option{color:#000}
 .setg{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));align-items:start;margin-top:14px}.setg .card{margin:0}
 #themeSeg button[aria-checked=true]{background:var(--ink);color:var(--bg)}
-.tbtn{width:42px;height:42px;flex:none;border-radius:12px;background:#0c0c16b3;border:1.5px solid #ffffff55;color:#fff;display:grid;place-items:center;padding:0}.tbtn svg{width:21px;height:21px}.tbtn:hover{background:#2a1a6ecc}
+.tbtn{width:42px;height:42px;flex:none;border-radius:12px;background:#ffffff1f;border:1.5px solid #ffffff55;color:#fff;display:grid;place-items:center;padding:0}.tbtn svg{width:21px;height:21px}.tbtn:hover{background:#ffffff33}
 .add{background:var(--acc);color:#16000b;border:0;border-radius:12px;font-weight:800;padding:10px 18px;min-height:44px;box-shadow:0 4px 14px #ff2d9540}
 .sync:empty{display:none}.sync{font-size:12px;opacity:.9;color:#ffd1e6;max-width:1440px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shell{display:flex;max-width:1440px;margin:0 auto}
@@ -337,7 +337,18 @@ form.f .lines{grid-column:1/-1;display:grid;gap:6px}form.f .ln{display:grid;grid
 .sids{display:flex;flex-wrap:wrap;gap:6px}.sid{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:#ffffff1f;border:1px solid #ffffff40}.sid.dim{font-weight:600;opacity:.75}.sc{font-size:13px;opacity:.8}
 .sedit{align-self:flex-start;min-height:38px;padding:0 16px;border-radius:12px;border:1.5px solid #ffffff66;background:#ffffff1a;color:#fff;font:inherit;font-weight:800;cursor:pointer}.sedit:hover{background:#ffffff33}
 @media(max-width:480px){.sprof{flex-wrap:wrap}.sbadge{width:60px;height:60px}.sedit{order:3;width:100%}}
-@keyframes ludicrous{0%{background-position:0 0}100%{background-position:-2400px 0,0 0,-2400px 0,0 0,-2400px 0,0 0,0 0}}.top.plaid{animation:ludicrous 1.4s cubic-bezier(.6,0,.2,1)}
+header.top{overflow:hidden}.topin{position:relative;z-index:1}
+.ludi{position:absolute;inset:0;z-index:0;pointer-events:none;background:#05050a;opacity:0;transition:opacity .25s}.ludi.on{opacity:1}
+.ludi canvas{position:absolute;inset:0;width:100%;height:100%}
+.ludi .pl{position:absolute;inset:-40px 0;opacity:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,transparent 0 6px,rgba(255,255,255,.75) 6px 7px,transparent 7px 14px,rgba(255,45,149,.75) 14px 30px,transparent 30px 36px,rgba(200,16,46,.8) 36px 40px,transparent 40px 52px,rgba(8,8,14,.6) 52px 70px,transparent 70px 80px),repeating-linear-gradient(0deg,transparent 0 6px,rgba(255,255,255,.75) 6px 7px,transparent 7px 14px,rgba(255,45,149,.75) 14px 30px,transparent 30px 36px,rgba(200,16,46,.8) 36px 40px,transparent 40px 52px,rgba(8,8,14,.6) 52px 70px,transparent 70px 80px),repeating-linear-gradient(90deg,rgba(91,33,182,.6) 0 22px,transparent 22px 80px),repeating-linear-gradient(0deg,rgba(91,33,182,.6) 0 22px,transparent 22px 80px),#1b2a7a;background-size:auto,160px 160px,160px 160px,160px 160px,160px 160px,auto}
+.ludi .pl.go{opacity:1;animation:plaidrush .16s linear infinite,plaidwob .5s ease-in-out infinite alternate}
+.ludi .pl.b{filter:blur(2px);mix-blend-mode:screen}.ludi .pl.b.go{opacity:.55;animation-duration:.16s,.5s;animation-delay:-.05s,0s}
+.ludi .pl.slow{animation:plaidrush .9s linear infinite,plaidwob .5s ease-in-out infinite alternate}
+.ludi .fl{position:absolute;inset:0;background:#fff;opacity:0}.ludi .fl.go{animation:flash .45s ease-out}
+@keyframes plaidrush{to{background-position:0 0,-160px 0,-160px 0,-160px 0,-160px 0,0 0}}
+@keyframes plaidwob{from{transform:scaleY(1) skewX(0)}to{transform:scaleY(1.15) skewX(-8deg)}}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+header.top.ludic .badge{animation:shake .08s linear infinite}@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(1px,-1px)}50%{transform:translate(-1px,1px)}75%{transform:translate(1px,1px)}}
 .mhd{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:2px 2px -4px}.addm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.addm2 button{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border-radius:14px;border:1.5px dashed var(--ln);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.addm2 button:active{transform:scale(.97)}.addm2 svg{width:22px;height:22px;flex:none;color:var(--acc)}.addm2 span{display:flex;flex-direction:column;min-width:0}.addm2 b{font-size:14px;line-height:1.2}.addm2 small{font-size:12px;color:var(--mut)}.adds .li{min-height:58px}.ic.ai{background:light-dark(#fde7f2,#2a1022);color:var(--acc)}.ic.ai svg{width:22px;height:22px}
 .kswitch{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 2px}.kswitch button{flex:none;border:1.5px solid var(--ln);background:var(--bg);color:var(--mut);border-radius:99px;padding:7px 14px;min-height:38px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.kswitch button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#16000b}
 .kindpick{padding:16px 18px;display:grid;gap:10px}.kindpick button{text-align:left;border:1.5px solid var(--ln);background:var(--bg);border-radius:12px;padding:12px 16px;font-weight:800;font-size:18px}
@@ -857,6 +868,7 @@ const GUIDE=[
 function openHelp(){$('#dTitle').textContent='How Hyperhaul works';$('#dBody').innerHTML=`<div class="guide">${GUIDE.map(([h,b],i)=>`<details ${i===0?'open':''}><summary>${h}</summary><div class="gb">${b}</div></details>`).join('')}</div>`;if(!dlg.open)dlg.showModal()}
 $('#helpBtn').onclick=openHelp;
 
+
 let coEdit=false;
 function renderSetHero(){const c=S.company,h=$('#setHero');if(!h)return;const ids=[c.usdot?`<span class="sid">USDOT ${esc(c.usdot)}</span>`:'',c.mc?`<span class="sid">MC ${esc(c.mc)}</span>`:''].join('');const show=coEdit||!c.name;$('#coCard').hidden=!show;
   h.innerHTML=`<div class="sprof"><svg class="sbadge" viewBox="0 0 400 400" aria-hidden="true"><use href="#ar"></use></svg><div class="sp"><span class="k">Company</span><b>${esc(c.name||'Add your company')}</b><div class="sids">${ids||'<span class="sid dim">USDOT and MC not set</span>'}</div><span class="sc">${[c.address,c.phone,c.email].filter(Boolean).map(esc).join(' · ')||'Shows in the header and on every report'}</span></div>${show?'':'<button type="button" class="sedit" id="coEditBtn">Edit</button>'}</div>`;
@@ -865,8 +877,23 @@ function renderSetInfo(){const t=$('#stoTxt');if(!t)return;const rb=S.receipts.r
   t.textContent=`${year}: ${[n('fuel','fuel stop'),n('trips','trip'),n('expenses','expense'),n('fixed','settlement'),n('receipts','receipt')].join(', ')}${S.receipts.length?` (${kb(rb)})`:''}. Years with data: ${(S.years.length?[...S.years].sort().join(', '):year)}.`;
   $('#aboutTxt').textContent=window.LOCAL_APP?'Running on your own server. Your data stays in the app data folder.':'Running in claude.ai. Your data is saved to your claude.ai account.'}
 $('#coCancel').onclick=()=>{coEdit=false;renderCompany()};$('#helpRow').onclick=openHelp;
-document.querySelector('header.top .badge')?.addEventListener('click',()=>{const t=document.querySelector('header.top');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;t.classList.remove('plaid');void t.offsetWidth;t.classList.add('plaid');toast('Ludicrous speed!')});
-document.querySelector('header.top')?.addEventListener('animationend',e=>e.currentTarget.classList.remove('plaid'));
+/* easter egg: tap the badge to go to ludicrous speed */
+let ludiOn=false;
+function ludicrous(){if(ludiOn)return;ludiOn=true;const top=document.querySelector('header.top'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const L=document.createElement('div');L.className='ludi';L.innerHTML='<canvas></canvas><div class="pl"></div><div class="pl b"></div><div class="fl"></div>';top.prepend(L);
+  const cv=L.querySelector('canvas'),pl=L.querySelectorAll('.pl'),fl=L.querySelector('.fl'),W=top.clientWidth,H=top.clientHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const end=()=>{L.classList.remove('on');top.classList.remove('ludic');setTimeout(()=>{L.remove();ludiOn=false},300)};
+  requestAnimationFrame(()=>L.classList.add('on'));
+  if(reduce){pl[0].style.opacity=1;toast("They've gone to plaid!");setTimeout(end,1800);return}
+  toast('Ludicrous speed!');top.classList.add('ludic');
+  const cx=W*.12,cy=H/2,stars=Array.from({length:140},()=>{const a=Math.random()*Math.PI*2;return{a,d:Math.random()*W*.6+4,c:['#fff','#ff8fc4','#a77dff','#9aa9ff'][Math.random()*4|0]}});
+  const t0=performance.now(),WARP=900;
+  (function frame(t){const k=Math.min(1,(t-t0)/WARP),sp=2+k*k*60;g.fillStyle='rgba(5,5,10,.35)';g.fillRect(0,0,W,H);
+    for(const s of stars){const len=2+k*k*W*.5,x1=cx+Math.cos(s.a)*s.d,y1=cy+Math.sin(s.a)*s.d*.45,x2=cx+Math.cos(s.a)*(s.d+len),y2=cy+Math.sin(s.a)*(s.d+len)*.45;g.strokeStyle=s.c;g.lineWidth=1+k*1.5;g.globalAlpha=.4+k*.6;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();s.d+=sp;if(s.d>W*1.2)s.d=Math.random()*30+4}
+    g.globalAlpha=1;if(k<1)requestAnimationFrame(frame);else plaid()})(t0);
+  function plaid(){fl.classList.add('go');cv.style.opacity=0;for(const p of pl)p.classList.add('go');toast("They've gone to plaid!");
+    setTimeout(()=>{for(const p of pl)p.classList.add('slow')},1700);setTimeout(()=>{top.classList.remove('ludic')},1700);setTimeout(end,2600)}}
+document.querySelector('header.top .badge')?.addEventListener('click',e=>{e.preventDefault();ludicrous()});
 async function connect(){subs.forEach(u=>u());subs=[];for(const k of['fuel','trips','expenses','fixed','students','studentpay','receipts'])S[k]=[];S.settings={};assets=await claude.use('assets');renderAll();
   db=await claude.use('db');const user=await claude.use('user');if(!db){$('#sync').textContent='Sign in to claude.ai to load your ledger.';$('#addBtn').disabled=true;return}
   try{const w=user?await user.can('data.write'):null;canWrite=w!==false}catch(e){canWrite=true}
