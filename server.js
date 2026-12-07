@@ -5,6 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { spawn } = require('node:child_process');
 const { DatabaseSync } = require('node:sqlite');
 
 const PORT = +process.env.PORT || 8080;
@@ -204,6 +205,23 @@ http.createServer(async (req, res) => {
         if (b) { try { fs.unlinkSync(blobFile(b.id, b.type)); } catch {} q.blobDel.run(b.id); }
         return send(res, 200, { ok: true });
       }
+    }
+    if (route === '/api/ocr' && req.method === 'POST') {
+      // Reads the text on a receipt photo with tesseract. The photo is only held in memory for the read.
+      const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+      if (!/^image\/(png|jpeg|webp|tiff|bmp|gif)$/.test(type)) return send(res, 400, { error: 'Send a photo.' });
+      let buf; try { buf = await readRaw(req, 15 * 1024 * 1024); } catch (e) { return send(res, 413, { error: 'That photo is over 15 MB.' }); }
+      const text = await new Promise(ok => {
+        let out = '', done = false; const fin = v => { if (!done) { done = true; ok(v); } };
+        let p; try { p = spawn('tesseract', ['stdin', 'stdout', '-l', 'eng', '--psm', '4'], { stdio: ['pipe', 'pipe', 'ignore'] }); } catch (e) { return fin(null); }
+        const t = setTimeout(() => { try { p.kill('SIGKILL'); } catch {} fin(null); }, 45000);
+        p.on('error', () => { clearTimeout(t); fin(null); });
+        p.stdout.on('data', d => { out += d; });
+        p.on('close', code => { clearTimeout(t); fin(code === 0 ? out : null); });
+        p.stdin.on('error', () => {}); p.stdin.end(buf);
+      });
+      if (text == null) return send(res, 501, { error: 'Receipt reading is not available on this server.' });
+      return send(res, 200, { text: text.slice(0, 20000) });
     }
     if (route.startsWith('/_blob/') && req.method === 'GET') {
       const b = q.blobGet.get(route.slice(7));
