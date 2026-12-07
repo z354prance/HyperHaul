@@ -86,6 +86,7 @@ A starter list for an over-the-road tractor is one tap away; change the interval
 
 **Needs a look**, the strip at the top of Overview, rolls through what's waiting: maintenance coming due, receipts not attached to an expense,
 a quarterly tax payment due within three weeks, and a Prime statement you haven't uploaded in over 10 days.
+Tap **⋯** to see them all and dismiss any (say, during a vacation). A dismissed notice comes back only when something changes.
 
 ## Signing in
 
