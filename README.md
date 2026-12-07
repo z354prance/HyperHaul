@@ -78,6 +78,15 @@ Photos are resized to 1800 px and saved as WebP (JPEG on browsers that can't mak
 When you add a receipt, the server reads it with [Tesseract](https://github.com/tesseract-ocr/tesseract) (built into the image; nothing leaves your server) and fills in the expense's total, date, store and a best-guess category. Only empty boxes are filled, and filled ones are outlined so you can check them. Receipt text is searchable.
 On your own server they're plain files in `/data/receipts/`, so back up the whole `/data` folder (on Unraid: `/mnt/user/appdata/hyperhaul`).
 
+## Maintenance
+
+**Maintenance** tracks oil, filters, grease, the DOT inspection, anything you service: every so many miles, months, or both, whichever comes first.
+It counts down from the odometer on your latest fuel stop (remembered across years) and flags items due soon or overdue. **Done today** resets an item.
+A starter list for an over-the-road tractor is one tap away; change the intervals to match your truck's manual.
+
+**Needs a look**, the strip at the top of Overview, rolls through what's waiting: maintenance coming due, receipts not attached to an expense,
+a quarterly tax payment due within three weeks, and a Prime statement you haven't uploaded in over 10 days.
+
 ## Signing in
 
 Hyperhaul has its own sign-in screen. Each device stays signed in for 90 days.
