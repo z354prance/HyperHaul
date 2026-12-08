@@ -1,5 +1,7 @@
 # Hyperhaul (self-hosted)
 
+> Picking this project up in a new session? Start with [HANDOFF.md](HANDOFF.md): how it's built, the data model, the Prime statement rules, and what's open.
+
 Your fuel, trips, expenses, fixed costs, students and tax estimates as a web app.
 It runs in one Docker container with its own database: a single SQLite file kept in a Docker volume.
 
